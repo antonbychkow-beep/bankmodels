@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Tiny static build: assembles src/pages/*.html with src/partials/*.html into the repo root.
+
+Syntax inside a page or partial:
+  <!-- include:header -->        insert src/partials/header.html
+  <!-- set:key=value -->          define a variable for this page
+  {{key}}                        print a variable or an icon (see ICONS)
+
+Typography: after short words (a, the, of, to ...) and before dashes a non-breaking
+space is inserted, so a short word never hangs at the end of a line.
+Run:  python3 build.py
+"""
+import pathlib
+import re
+
+ROOT = pathlib.Path(__file__).parent
+SRC = ROOT / "src"
+
+ICONS = {
+    "arrow": '<svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg>',
+    "diamond": '<svg class="i-diamond" viewBox="0 0 9 9" aria-hidden="true"><path d="M4.5 0L9 4.5L4.5 9L0 4.5Z" fill="currentColor"/></svg>',
+    "lock": '<svg class="i-lock" viewBox="0 0 15 18" aria-hidden="true"><path class="lock-body" d="M.41 7.34h14.18v10.24H.41z" fill="none" stroke="currentColor" stroke-width="1.2"/><path class="lock-shackle" d="M3.41 7.34V4.85a4.09 4.09 0 0 1 8.18 0v2.49" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7.5 11.08v2.77" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
+    "play": '<svg class="i-play" viewBox="0 0 10.26 12.54" aria-hidden="true"><path d="M.57.57l9.12 5.7-9.12 5.7z" fill="none" stroke="currentColor" stroke-width=".7" stroke-linejoin="round"/></svg>',
+    "prev": '<svg viewBox="0 0 24 10" aria-hidden="true"><path d="M23 5H1M5.6 9.2L1 5L5.6.8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
+    "next": '<svg viewBox="0 0 24 10" aria-hidden="true"><path d="M1 5H23M18.4 9.2L23 5L18.4.8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
+    "up": '<svg viewBox="0 0 10 24" aria-hidden="true"><path d="M5 23V1M.8 5.6L5 1l4.2 4.6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
+    "close": '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2l16 16M18 2L2 18" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
+}
+
+SHORT = ("a|an|the|of|to|in|on|at|by|for|and|or|nor|but|is|are|was|be|as|we|you|our|your|my|it|its|if|so|no|not|with|from|into|than|via|per|up|i|me|he|she|they|her|his|who|how|why|all|any|each|every|this|that")
+SHORT_RE = re.compile(r"(?<![\w&;-])(" + SHORT + r") (?=\S)", re.I)
+DASH_RE = re.compile(r" ([—–]) ")
+
+
+def typo(text: str) -> str:
+    text = SHORT_RE.sub(lambda m: m.group(1) + "&nbsp;", text)
+    text = SHORT_RE.sub(lambda m: m.group(1) + "&nbsp;", text)  # chains: "in the"
+    text = DASH_RE.sub(lambda m: "&nbsp;" + m.group(1) + " ", text)
+    return text
+
+
+def apply_typo(html: str) -> str:
+    out, i = [], 0
+    skip = re.compile(r"<(script|style|svg|textarea)\b.*?</\1>", re.S | re.I)
+    tag = re.compile(r"<[^>]+>|<!--.*?-->", re.S)
+    pos = 0
+    pieces = []
+    for m in skip.finditer(html):
+        pieces.append((html[pos:m.start()], True))
+        pieces.append((m.group(0), False))
+        pos = m.end()
+    pieces.append((html[pos:], True))
+    for chunk, process in pieces:
+        if not process:
+            out.append(chunk)
+            continue
+        p = 0
+        for t in tag.finditer(chunk):
+            out.append(typo(chunk[p:t.start()]))
+            out.append(t.group(0))
+            p = t.end()
+        out.append(typo(chunk[p:]))
+    return "".join(out)
+
+
+def render(text: str, vars_: dict) -> str:
+    def inc(m):
+        return render((SRC / "partials" / (m.group(1) + ".html")).read_text(), vars_)
+    text = re.sub(r"<!-- include:([\w-]+) -->", inc, text)
+    return re.sub(r"\{\{(\w+)\}\}", lambda m: vars_.get(m.group(1), ICONS.get(m.group(1), m.group(0))), text)
+
+
+def main():
+    for page in sorted((SRC / "pages").glob("*.html")):
+        raw = page.read_text()
+        vars_ = dict(re.findall(r"<!-- set:(\w+)=(.*?) -->", raw))
+        raw = re.sub(r"<!-- set:\w+=.*? -->\n?", "", raw)
+        html = apply_typo(render(raw, vars_))
+        (ROOT / page.name).write_text(html)
+        print("built", page.name)
+
+
+if __name__ == "__main__":
+    main()
