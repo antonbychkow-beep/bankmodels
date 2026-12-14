@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#1b1a18">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 
@@ -61,7 +61,6 @@
     <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home Page</a><span aria-hidden="true">»</span><span>Articles</span></nav>
 
     <header class="list-hero">
-      <p class="eyebrow intro-anim" style="--i:0">THE&nbsp;JOURNAL</p>
       <h1 class="h-display h-display--xl intro-anim" style="--i:1">Articles</h1>
       <div class="intro-anim" style="--i:2"><div class="ornament" data-reveal><span class="ornament__rule"></span><svg class="i-diamond" viewBox="0 0 9 9" aria-hidden="true"><path d="M4.5 0L9 4.5L4.5 9L0 4.5Z" fill="currentColor"/></svg><span class="ornament__rule"></span></div>
 </div>
@@ -69,101 +68,135 @@
     </header>
 
     <div class="tabs intro-anim" style="--i:4" role="tablist" data-tabs>
-      <button type="button" role="tab" class="is-active" aria-selected="true" data-filter="all"><span>ALL</span></button>
-      <button type="button" role="tab" aria-selected="false" data-filter="articles"><span>ARTICLES</span></button>
+      <button type="button" role="tab" class="is-active" aria-selected="true" data-filter="articles"><span>ARTICLES</span></button>
       <button type="button" role="tab" aria-selected="false" data-filter="videos"><span>VIDEOS</span></button>
       <button type="button" role="tab" aria-selected="false" data-filter="city-guide"><span>CITY GUIDE</span></button>
       <button type="button" role="tab" aria-selected="false" data-filter="testimonials"><span>TESTIMONIALS</span></button>
     </div>
 
     <div class="grid">
-      <article class="art-card" data-cat="city-guide" data-reveal style="--d:0.0s">
-        <a class="art-card__img" href="article.html"><img src="assets/img/art4.jpg" alt="" loading="lazy"></a>
-        <p class="art-card__label">CITY GUIDE · 01</p>
+      <article class="art-card art-card--list" data-cat="articles" data-reveal style="--d:0.0s">
+        <a class="art-card__img" href="article.html"><img src="assets/img/list1.jpg" alt="" loading="lazy"></a>
         <h3 class="art-card__title"><a href="article.html">Luxury Without Ownership: The&nbsp;Lifestyle of&nbsp;Modern Success</a></h3>
-        <p class="art-card__excerpt">Material reward is&nbsp;important, but&nbsp;it&nbsp;is&nbsp;even more important to&nbsp;have the&nbsp;opportunity to&nbsp;gain new advanced knowledge directly.</p>
-        <a class="link" href="article.html"><span>READ MORE</span><svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></a>
+        <p class="art-card__excerpt">Material reward is&nbsp;important, but&nbsp;it&nbsp;is&nbsp;even more important to&nbsp;have the&nbsp;opportunity to&nbsp;gain new advanced knowledge directly</p>
       </article>
-      <article class="art-card" data-cat="articles" data-reveal style="--d:0.1s">
-        <a class="art-card__img" href="article.html"><img src="assets/img/art2.jpg" alt="" loading="lazy"></a>
-        <p class="art-card__label">ARTICLE · 02</p>
-        <h3 class="art-card__title"><a href="article.html">The&nbsp;Unique Advantages of&nbsp;Engaging with&nbsp;Elite Travel Companions</a></h3>
-        <p class="art-card__excerpt">Ignite inspiration and&nbsp;drive: immersing yourself in&nbsp;the&nbsp;company of&nbsp;our&nbsp;sophisticated women opens new horizons.</p>
-        <a class="link" href="article.html"><span>READ MORE</span><svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></a>
+      <article class="art-card art-card--list" data-cat="articles" data-reveal style="--d:0.1s">
+        <a class="art-card__img" href="article.html"><img src="assets/img/list2.jpg" alt="" loading="lazy"></a>
+        <h3 class="art-card__title"><a href="article.html">Luxury Without Ownership: The&nbsp;Lifestyle of&nbsp;Modern Success</a></h3>
+        <p class="art-card__excerpt">Material reward is&nbsp;important, but&nbsp;it&nbsp;is&nbsp;even more important to&nbsp;have the&nbsp;opportunity to&nbsp;gain new advanced knowledge directly</p>
       </article>
-      <article class="art-card" data-cat="city-guide" data-reveal style="--d:0.2s">
-        <a class="art-card__img" href="article.html"><img src="assets/img/art5.jpg" alt="" loading="lazy"></a>
-        <p class="art-card__label">CITY GUIDE · 03</p>
-        <h3 class="art-card__title"><a href="article.html">A&nbsp;Weekend in&nbsp;Monaco: Where Discretion Meets the&nbsp;Riviera</a></h3>
-        <p class="art-card__excerpt">Private terraces, late dinners by&nbsp;the&nbsp;sea and&nbsp;the&nbsp;quiet confidence of&nbsp;a&nbsp;city that&nbsp;keeps its&nbsp;secrets.</p>
-        <a class="link" href="article.html"><span>READ MORE</span><svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></a>
+      <article class="art-card art-card--list" data-cat="articles" data-reveal style="--d:0.2s">
+        <a class="art-card__img" href="article.html"><img src="assets/img/list3.jpg" alt="" loading="lazy"></a>
+        <h3 class="art-card__title"><a href="article.html">Luxury Without Ownership: The&nbsp;Lifestyle of&nbsp;Modern Success</a></h3>
+        <p class="art-card__excerpt">Material reward is&nbsp;important, but&nbsp;it&nbsp;is&nbsp;even more important to&nbsp;have the&nbsp;opportunity to&nbsp;gain new advanced knowledge directly</p>
       </article>
-      <article class="art-card" data-cat="articles" data-reveal style="--d:0.0s">
-        <a class="art-card__img" href="article.html"><img src="assets/img/art1.jpg" alt="" loading="lazy"></a>
-        <p class="art-card__label">ARTICLE · 04</p>
-        <h3 class="art-card__title"><a href="article.html">Elite Introductions: A&nbsp;Dating Service for&nbsp;Busy Men Skipping Online Games</a></h3>
-        <p class="art-card__excerpt">Why&nbsp;successful men choose a&nbsp;personal introduction over endless swiping&nbsp;— and&nbsp;what they&nbsp;gain in&nbsp;return.</p>
-        <a class="link" href="article.html"><span>READ MORE</span><svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></a>
+      <article class="art-card art-card--list" data-cat="articles" data-reveal style="--d:0.0s">
+        <a class="art-card__img" href="article.html"><img src="assets/img/list4.jpg" alt="" loading="lazy"></a>
+        <h3 class="art-card__title"><a href="article.html">Luxury Without Ownership: The&nbsp;Lifestyle of&nbsp;Modern Success</a></h3>
+        <p class="art-card__excerpt">Material reward is&nbsp;important, but&nbsp;it&nbsp;is&nbsp;even more important to&nbsp;have the&nbsp;opportunity to&nbsp;gain new advanced knowledge directly</p>
       </article>
-      <article class="art-card" data-cat="videos" data-reveal style="--d:0.1s">
-        <a class="art-card__img" href="article.html"><img src="assets/img/art3.jpg" alt="" loading="lazy"></a>
-        <p class="art-card__label">VIDEO · 05</p>
-        <h3 class="art-card__title"><a href="article.html">Sophisticated Art of&nbsp;Elite Travel Companion</a></h3>
-        <p class="art-card__excerpt">Material reward is&nbsp;important, but&nbsp;it&nbsp;is&nbsp;even more important to&nbsp;have the&nbsp;opportunity to&nbsp;share it&nbsp;with&nbsp;someone.</p>
-        <a class="link" href="article.html"><span>READ MORE</span><svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></a>
+      <article class="art-card art-card--list" data-cat="articles" data-reveal style="--d:0.1s">
+        <a class="art-card__img" href="article.html"><img src="assets/img/list5.jpg" alt="" loading="lazy"></a>
+        <h3 class="art-card__title"><a href="article.html">Luxury Without Ownership: The&nbsp;Lifestyle of&nbsp;Modern Success</a></h3>
+        <p class="art-card__excerpt">Material reward is&nbsp;important, but&nbsp;it&nbsp;is&nbsp;even more important to&nbsp;have the&nbsp;opportunity to&nbsp;gain new advanced knowledge directly</p>
       </article>
-      <article class="art-card" data-cat="testimonials" data-reveal style="--d:0.2s">
-        <a class="art-card__img" href="article.html"><img src="assets/img/about.jpg" alt="" loading="lazy"></a>
-        <p class="art-card__label">TESTIMONIAL · 06</p>
-        <h3 class="art-card__title"><a href="article.html">“A&nbsp;New Age Geisha”: A&nbsp;Client’s Story from&nbsp;Berlin</a></h3>
-        <p class="art-card__excerpt">Again and&nbsp;again you&nbsp;are&nbsp;able to&nbsp;connect me&nbsp;with&nbsp;such incredible women. A&nbsp;story of&nbsp;an&nbsp;unforgettable evening.</p>
-        <a class="link" href="article.html"><span>READ MORE</span><svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></a>
+      <article class="art-card art-card--list" data-cat="articles" data-reveal style="--d:0.2s">
+        <a class="art-card__img" href="article.html"><img src="assets/img/list6.jpg" alt="" loading="lazy"></a>
+        <h3 class="art-card__title"><a href="article.html">Luxury Without Ownership: The&nbsp;Lifestyle of&nbsp;Modern Success</a></h3>
+        <p class="art-card__excerpt">Material reward is&nbsp;important, but&nbsp;it&nbsp;is&nbsp;even more important to&nbsp;have the&nbsp;opportunity to&nbsp;gain new advanced knowledge directly</p>
       </article>
-      <article class="art-card" data-cat="city-guide" data-reveal style="--d:0.0s">
-        <a class="art-card__img" href="article.html"><img src="assets/img/travel2.jpg" alt="" loading="lazy"></a>
-        <p class="art-card__label">CITY GUIDE · 07</p>
-        <h3 class="art-card__title"><a href="article.html">Dubai After Dark: Five Addresses for&nbsp;an&nbsp;Unhurried Evening</a></h3>
-        <p class="art-card__excerpt">From&nbsp;rooftop lounges to&nbsp;hidden courtyards&nbsp;— our&nbsp;concierge shares the&nbsp;places guests return to.</p>
-        <a class="link" href="article.html"><span>READ MORE</span><svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></a>
+      <article class="art-card art-card--list is-hidden" data-cat="videos" data-reveal style="--d:0.0s">
+        <a class="art-card__img" href="article.html"><img src="assets/img/list5.jpg" alt="" loading="lazy"></a>
+        <h3 class="art-card__title"><a href="article.html">Luxury Without Ownership: The&nbsp;Lifestyle of&nbsp;Modern Success</a></h3>
+        <p class="art-card__excerpt">Material reward is&nbsp;important, but&nbsp;it&nbsp;is&nbsp;even more important to&nbsp;have the&nbsp;opportunity to&nbsp;gain new advanced knowledge directly</p>
       </article>
-      <article class="art-card" data-cat="articles" data-reveal style="--d:0.1s">
-        <a class="art-card__img" href="article.html"><img src="assets/img/faq.jpg" alt="" loading="lazy"></a>
-        <p class="art-card__label">ARTICLE · 08</p>
-        <h3 class="art-card__title"><a href="article.html">The&nbsp;Etiquette of&nbsp;a&nbsp;First Introduction</a></h3>
-        <p class="art-card__excerpt">Small gestures that&nbsp;make a&nbsp;first meeting feel natural, elegant and&nbsp;memorable for&nbsp;both of&nbsp;you.</p>
-        <a class="link" href="article.html"><span>READ MORE</span><svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></a>
+      <article class="art-card art-card--list is-hidden" data-cat="videos" data-reveal style="--d:0.1s">
+        <a class="art-card__img" href="article.html"><img src="assets/img/list3.jpg" alt="" loading="lazy"></a>
+        <h3 class="art-card__title"><a href="article.html">Luxury Without Ownership: The&nbsp;Lifestyle of&nbsp;Modern Success</a></h3>
+        <p class="art-card__excerpt">Material reward is&nbsp;important, but&nbsp;it&nbsp;is&nbsp;even more important to&nbsp;have the&nbsp;opportunity to&nbsp;gain new advanced knowledge directly</p>
       </article>
-      <article class="art-card" data-cat="videos" data-reveal style="--d:0.2s">
-        <a class="art-card__img" href="article.html"><img src="assets/img/contact.jpg" alt="" loading="lazy"></a>
-        <p class="art-card__label">VIDEO · 09</p>
-        <h3 class="art-card__title"><a href="article.html">Behind the&nbsp;Scenes: How&nbsp;a&nbsp;Private Request Is&nbsp;Handled</a></h3>
-        <p class="art-card__excerpt">A&nbsp;short film about verification, discretion and&nbsp;the&nbsp;care that&nbsp;goes into&nbsp;every&nbsp;introduction.</p>
-        <a class="link" href="article.html"><span>READ MORE</span><svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></a>
+      <article class="art-card art-card--list is-hidden" data-cat="videos" data-reveal style="--d:0.2s">
+        <a class="art-card__img" href="article.html"><img src="assets/img/list6.jpg" alt="" loading="lazy"></a>
+        <h3 class="art-card__title"><a href="article.html">Luxury Without Ownership: The&nbsp;Lifestyle of&nbsp;Modern Success</a></h3>
+        <p class="art-card__excerpt">Material reward is&nbsp;important, but&nbsp;it&nbsp;is&nbsp;even more important to&nbsp;have the&nbsp;opportunity to&nbsp;gain new advanced knowledge directly</p>
       </article>
-      <article class="art-card is-more is-hidden" data-cat="city-guide" data-reveal style="--d:0.0s">
-        <a class="art-card__img" href="article.html"><img src="assets/img/travel1.jpg" alt="" loading="lazy"></a>
-        <p class="art-card__label">CITY GUIDE · 10</p>
-        <h3 class="art-card__title"><a href="article.html">London in&nbsp;Style: Mayfair, Members’ Clubs and&nbsp;Quiet Luxury</a></h3>
-        <p class="art-card__excerpt">A&nbsp;gentleman’s guide to&nbsp;the&nbsp;most refined corners of&nbsp;the&nbsp;capital, from&nbsp;tea at&nbsp;five to&nbsp;dinner at&nbsp;nine.</p>
-        <a class="link" href="article.html"><span>READ MORE</span><svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></a>
+      <article class="art-card art-card--list is-hidden" data-cat="videos" data-reveal style="--d:0.0s">
+        <a class="art-card__img" href="article.html"><img src="assets/img/list1.jpg" alt="" loading="lazy"></a>
+        <h3 class="art-card__title"><a href="article.html">Luxury Without Ownership: The&nbsp;Lifestyle of&nbsp;Modern Success</a></h3>
+        <p class="art-card__excerpt">Material reward is&nbsp;important, but&nbsp;it&nbsp;is&nbsp;even more important to&nbsp;have the&nbsp;opportunity to&nbsp;gain new advanced knowledge directly</p>
       </article>
-      <article class="art-card is-more is-hidden" data-cat="testimonials" data-reveal style="--d:0.1s">
-        <a class="art-card__img" href="article.html"><img src="assets/img/port3.jpg" alt="" loading="lazy"></a>
-        <p class="art-card__label">TESTIMONIAL · 11</p>
-        <h3 class="art-card__title"><a href="article.html">“Not&nbsp;a&nbsp;Single Detail Left to&nbsp;Chance”&nbsp;— James, London</a></h3>
-        <p class="art-card__excerpt">How&nbsp;one evening in&nbsp;London became the&nbsp;beginning of&nbsp;a&nbsp;long and&nbsp;beautiful friendship.</p>
-        <a class="link" href="article.html"><span>READ MORE</span><svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></a>
+      <article class="art-card art-card--list is-hidden" data-cat="videos" data-reveal style="--d:0.1s">
+        <a class="art-card__img" href="article.html"><img src="assets/img/list4.jpg" alt="" loading="lazy"></a>
+        <h3 class="art-card__title"><a href="article.html">Luxury Without Ownership: The&nbsp;Lifestyle of&nbsp;Modern Success</a></h3>
+        <p class="art-card__excerpt">Material reward is&nbsp;important, but&nbsp;it&nbsp;is&nbsp;even more important to&nbsp;have the&nbsp;opportunity to&nbsp;gain new advanced knowledge directly</p>
       </article>
-      <article class="art-card is-more is-hidden" data-cat="articles" data-reveal style="--d:0.2s">
-        <a class="art-card__img" href="article.html"><img src="assets/img/travel3.jpg" alt="" loading="lazy"></a>
-        <p class="art-card__label">ARTICLE · 12</p>
-        <h3 class="art-card__title"><a href="article.html">The&nbsp;Art of&nbsp;Slow Travel with&nbsp;a&nbsp;Companion</a></h3>
-        <p class="art-card__excerpt">Why&nbsp;the&nbsp;best journeys are&nbsp;measured not&nbsp;in&nbsp;miles but&nbsp;in&nbsp;conversations, sunsets and&nbsp;shared silence.</p>
-        <a class="link" href="article.html"><span>READ MORE</span><svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></a>
+      <article class="art-card art-card--list is-hidden" data-cat="videos" data-reveal style="--d:0.2s">
+        <a class="art-card__img" href="article.html"><img src="assets/img/list2.jpg" alt="" loading="lazy"></a>
+        <h3 class="art-card__title"><a href="article.html">Luxury Without Ownership: The&nbsp;Lifestyle of&nbsp;Modern Success</a></h3>
+        <p class="art-card__excerpt">Material reward is&nbsp;important, but&nbsp;it&nbsp;is&nbsp;even more important to&nbsp;have the&nbsp;opportunity to&nbsp;gain new advanced knowledge directly</p>
+      </article>
+      <article class="art-card art-card--list is-hidden" data-cat="city-guide" data-reveal style="--d:0.0s">
+        <a class="art-card__img" href="article.html"><img src="assets/img/list3.jpg" alt="" loading="lazy"></a>
+        <h3 class="art-card__title"><a href="article.html">Luxury Without Ownership: The&nbsp;Lifestyle of&nbsp;Modern Success</a></h3>
+        <p class="art-card__excerpt">Material reward is&nbsp;important, but&nbsp;it&nbsp;is&nbsp;even more important to&nbsp;have the&nbsp;opportunity to&nbsp;gain new advanced knowledge directly</p>
+      </article>
+      <article class="art-card art-card--list is-hidden" data-cat="city-guide" data-reveal style="--d:0.1s">
+        <a class="art-card__img" href="article.html"><img src="assets/img/list4.jpg" alt="" loading="lazy"></a>
+        <h3 class="art-card__title"><a href="article.html">Luxury Without Ownership: The&nbsp;Lifestyle of&nbsp;Modern Success</a></h3>
+        <p class="art-card__excerpt">Material reward is&nbsp;important, but&nbsp;it&nbsp;is&nbsp;even more important to&nbsp;have the&nbsp;opportunity to&nbsp;gain new advanced knowledge directly</p>
+      </article>
+      <article class="art-card art-card--list is-hidden" data-cat="city-guide" data-reveal style="--d:0.2s">
+        <a class="art-card__img" href="article.html"><img src="assets/img/list2.jpg" alt="" loading="lazy"></a>
+        <h3 class="art-card__title"><a href="article.html">Luxury Without Ownership: The&nbsp;Lifestyle of&nbsp;Modern Success</a></h3>
+        <p class="art-card__excerpt">Material reward is&nbsp;important, but&nbsp;it&nbsp;is&nbsp;even more important to&nbsp;have the&nbsp;opportunity to&nbsp;gain new advanced knowledge directly</p>
+      </article>
+      <article class="art-card art-card--list is-hidden" data-cat="city-guide" data-reveal style="--d:0.0s">
+        <a class="art-card__img" href="article.html"><img src="assets/img/list6.jpg" alt="" loading="lazy"></a>
+        <h3 class="art-card__title"><a href="article.html">Luxury Without Ownership: The&nbsp;Lifestyle of&nbsp;Modern Success</a></h3>
+        <p class="art-card__excerpt">Material reward is&nbsp;important, but&nbsp;it&nbsp;is&nbsp;even more important to&nbsp;have the&nbsp;opportunity to&nbsp;gain new advanced knowledge directly</p>
+      </article>
+      <article class="art-card art-card--list is-hidden" data-cat="city-guide" data-reveal style="--d:0.1s">
+        <a class="art-card__img" href="article.html"><img src="assets/img/list1.jpg" alt="" loading="lazy"></a>
+        <h3 class="art-card__title"><a href="article.html">Luxury Without Ownership: The&nbsp;Lifestyle of&nbsp;Modern Success</a></h3>
+        <p class="art-card__excerpt">Material reward is&nbsp;important, but&nbsp;it&nbsp;is&nbsp;even more important to&nbsp;have the&nbsp;opportunity to&nbsp;gain new advanced knowledge directly</p>
+      </article>
+      <article class="art-card art-card--list is-hidden" data-cat="city-guide" data-reveal style="--d:0.2s">
+        <a class="art-card__img" href="article.html"><img src="assets/img/list5.jpg" alt="" loading="lazy"></a>
+        <h3 class="art-card__title"><a href="article.html">Luxury Without Ownership: The&nbsp;Lifestyle of&nbsp;Modern Success</a></h3>
+        <p class="art-card__excerpt">Material reward is&nbsp;important, but&nbsp;it&nbsp;is&nbsp;even more important to&nbsp;have the&nbsp;opportunity to&nbsp;gain new advanced knowledge directly</p>
+      </article>
+      <article class="art-card art-card--list is-hidden" data-cat="testimonials" data-reveal style="--d:0.0s">
+        <a class="art-card__img" href="article.html"><img src="assets/img/list6.jpg" alt="" loading="lazy"></a>
+        <h3 class="art-card__title"><a href="article.html">Luxury Without Ownership: The&nbsp;Lifestyle of&nbsp;Modern Success</a></h3>
+        <p class="art-card__excerpt">Material reward is&nbsp;important, but&nbsp;it&nbsp;is&nbsp;even more important to&nbsp;have the&nbsp;opportunity to&nbsp;gain new advanced knowledge directly</p>
+      </article>
+      <article class="art-card art-card--list is-hidden" data-cat="testimonials" data-reveal style="--d:0.1s">
+        <a class="art-card__img" href="article.html"><img src="assets/img/list1.jpg" alt="" loading="lazy"></a>
+        <h3 class="art-card__title"><a href="article.html">Luxury Without Ownership: The&nbsp;Lifestyle of&nbsp;Modern Success</a></h3>
+        <p class="art-card__excerpt">Material reward is&nbsp;important, but&nbsp;it&nbsp;is&nbsp;even more important to&nbsp;have the&nbsp;opportunity to&nbsp;gain new advanced knowledge directly</p>
+      </article>
+      <article class="art-card art-card--list is-hidden" data-cat="testimonials" data-reveal style="--d:0.2s">
+        <a class="art-card__img" href="article.html"><img src="assets/img/list5.jpg" alt="" loading="lazy"></a>
+        <h3 class="art-card__title"><a href="article.html">Luxury Without Ownership: The&nbsp;Lifestyle of&nbsp;Modern Success</a></h3>
+        <p class="art-card__excerpt">Material reward is&nbsp;important, but&nbsp;it&nbsp;is&nbsp;even more important to&nbsp;have the&nbsp;opportunity to&nbsp;gain new advanced knowledge directly</p>
+      </article>
+      <article class="art-card art-card--list is-hidden" data-cat="testimonials" data-reveal style="--d:0.0s">
+        <a class="art-card__img" href="article.html"><img src="assets/img/list2.jpg" alt="" loading="lazy"></a>
+        <h3 class="art-card__title"><a href="article.html">Luxury Without Ownership: The&nbsp;Lifestyle of&nbsp;Modern Success</a></h3>
+        <p class="art-card__excerpt">Material reward is&nbsp;important, but&nbsp;it&nbsp;is&nbsp;even more important to&nbsp;have the&nbsp;opportunity to&nbsp;gain new advanced knowledge directly</p>
+      </article>
+      <article class="art-card art-card--list is-hidden" data-cat="testimonials" data-reveal style="--d:0.1s">
+        <a class="art-card__img" href="article.html"><img src="assets/img/list3.jpg" alt="" loading="lazy"></a>
+        <h3 class="art-card__title"><a href="article.html">Luxury Without Ownership: The&nbsp;Lifestyle of&nbsp;Modern Success</a></h3>
+        <p class="art-card__excerpt">Material reward is&nbsp;important, but&nbsp;it&nbsp;is&nbsp;even more important to&nbsp;have the&nbsp;opportunity to&nbsp;gain new advanced knowledge directly</p>
+      </article>
+      <article class="art-card art-card--list is-hidden" data-cat="testimonials" data-reveal style="--d:0.2s">
+        <a class="art-card__img" href="article.html"><img src="assets/img/list4.jpg" alt="" loading="lazy"></a>
+        <h3 class="art-card__title"><a href="article.html">Luxury Without Ownership: The&nbsp;Lifestyle of&nbsp;Modern Success</a></h3>
+        <p class="art-card__excerpt">Material reward is&nbsp;important, but&nbsp;it&nbsp;is&nbsp;even more important to&nbsp;have the&nbsp;opportunity to&nbsp;gain new advanced knowledge directly</p>
       </article>
 
     </div>
-    <div class="more-wrap"><button class="btn btn--outline" type="button" data-more><span>LOAD MORE</span><svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></button></div>
   </div>
 </main>
 <footer class="site-footer" id="footer">
