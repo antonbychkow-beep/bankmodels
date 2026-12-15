@@ -324,9 +324,16 @@
       });
     };
     $$('button', tabs).forEach(function (b) { b.addEventListener('click', function () { applyTab(b); }); });
-    var hash = location.hash.replace('#', '');
-    var initial = hash && $('[data-filter="' + hash + '"]', tabs);
-    if (initial) applyTab(initial);
+    var fromHash = function (scroll) {
+      var hash = location.hash.replace('#', '');
+      var btn = hash && $('[data-filter="' + hash + '"]', tabs);
+      if (!btn) return;
+      applyTab(btn);
+      if (scroll) tabs.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    };
+    fromHash(false);
+    // footer links (VIDEOS, CITY GUIDE…) on this same page only change the hash
+    window.addEventListener('hashchange', function () { fromHash(true); });
   }
   var more = $('[data-more]');
   if (more) {
