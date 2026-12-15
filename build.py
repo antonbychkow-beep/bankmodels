@@ -14,6 +14,7 @@ import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).parent
+BASE = "https://antonbychkow-beep.github.io/bankmodels/"  # change to the real domain on launch
 SRC = ROOT / "src"
 
 ICONS = {
@@ -73,7 +74,8 @@ def render(text: str, vars_: dict) -> str:
 def main():
     for page in sorted((SRC / "pages").glob("*.html")):
         raw = page.read_text()
-        vars_ = dict(re.findall(r"<!-- set:(\w+)=(.*?) -->", raw))
+        vars_ = {"base": BASE, "page": "" if page.name == "index.html" else page.name, "ogtype": "website", "ogimage": "hero.jpg"}
+        vars_.update(re.findall(r"<!-- set:(\w+)=(.*?) -->", raw))
         raw = re.sub(r"<!-- set:\w+=.*? -->\n?", "", raw)
         html = apply_typo(render(raw, vars_))
         (ROOT / page.name).write_text(html)
