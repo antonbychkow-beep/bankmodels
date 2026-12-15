@@ -91,6 +91,16 @@ def img_attrs(html: str) -> str:
         w, h = cache[path]
         tag = re.sub(r'\s(width|height)="\d+"', "", tag)
         extra = f' width="{w}" height="{h}"'
+        small = path[:-5] + "-600.webp"
+        if path.endswith(".webp") and (ROOT / small).exists() and "srcset=" not in tag:
+            name = path.rsplit("/", 1)[-1]
+            if name.startswith(("hero", "skyline")):
+                sizes = "100vw"
+            elif name.startswith("post"):
+                sizes = "(max-width: 1099px) 92vw, 900px"
+            else:
+                sizes = "(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px"
+            extra += f' srcset="{small} 600w, {path} {w}w" sizes="{sizes}"'
         if "decoding=" not in tag:
             extra += ' decoding="async"'
         if "loading=" not in tag and "fetchpriority" not in tag:
