@@ -43,7 +43,7 @@ def typo(text: str) -> str:
 
 def apply_typo(html: str) -> str:
     out, i = [], 0
-    skip = re.compile(r"<(script|style|svg|textarea)\b.*?</\1>", re.S | re.I)
+    skip = re.compile(r"<(script|style|svg|textarea|title)\b.*?</\1>", re.S | re.I)
     tag = re.compile(r"<[^>]+>|<!--.*?-->", re.S)
     pos = 0
     pieces = []

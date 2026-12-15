@@ -243,7 +243,7 @@ em { font-style: italic; }
 
 /* ---------- Carousel ---------- */
 .carousel { position: relative; }
-.carousel__track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: var(--pad); padding: 0 var(--pad); scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.carousel__track { display: flex; gap: 12px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-left: var(--pad); padding: 0 var(--pad); scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 .carousel__track::-webkit-scrollbar { display: none; }
 .carousel__track > * { scroll-snap-align: start; flex: none; }
 .carousel__track.is-dragging { scroll-snap-type: none; cursor: grabbing; }
@@ -399,6 +399,9 @@ em { font-style: italic; }
 .btn--gold .i-lock { color: var(--white); }
 .btn--gold .i-lock .lock-shackle { animation-duration: 4s; }
 @media (min-width: 1100px) { .collage { max-width: 520px; width: 100%; margin: 0 auto; } }
+/* note + CTA aligned to the collage's outer edges (private tiles span 2.6%–97.4%) */
+.portfolios .split__media > .note, .portfolios .split__media > .btn { width: 94.8%; margin-left: auto; margin-right: auto; text-align: center; justify-content: center; }
+@media (min-width: 1100px) { .portfolios .split__media > .note, .portfolios .split__media > .btn { max-width: 493px; } }
 
 /* ---------- Destinations ---------- */
 .destinations .sec-head { margin-bottom: 28px; }
@@ -815,3 +818,4 @@ body.is-locked { overflow: hidden; }
 .legal__body .link { font-size: 17px; letter-spacing: .06em; }
 .legal__contact { padding: 22px 24px; background: var(--paper); border-left: 2px solid var(--gold); }
 @media (max-width: 767px) { .legal__body p, .legal__body li { font-size: 19px; line-height: 30px; } .legal__body li { --lh-body: 30px; } .legal__body h2 { font-size: 24px; } }
+@media (max-width: 767px) { .portfolios .split__media > .btn { gap: 10px; padding-left: 12px; padding-right: 12px; letter-spacing: .08em; } .portfolios .split__media > .btn span { white-space: nowrap; } }

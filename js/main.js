@@ -13,7 +13,12 @@
   if ('IntersectionObserver' in window && !reduce) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+        if (!e.isIntersecting) return;
+        // cards in a horizontal track reveal together: off-screen cards must not
+        // stay shifted down (it made swiping jump up/down on mobile)
+        var track = e.target.parentElement && e.target.parentElement.closest('[data-track]');
+        var group = track ? $$('[data-reveal]', track) : [e.target];
+        group.forEach(function (el) { el.classList.add('is-in'); io.unobserve(el); });
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
     revealEls.forEach(function (el) { io.observe(el); });
