@@ -16,6 +16,7 @@ import re
 ROOT = pathlib.Path(__file__).parent
 BASE = "https://antonbychkow-beep.github.io/bankmodels/"  # change to the real domain on launch
 SRC = ROOT / "src"
+FAQLD = (SRC / "faq.json").read_text().strip() if (SRC / "faq.json").exists() else "{}"
 
 ICONS = {
     "arrow": '<svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg>',
@@ -71,13 +72,40 @@ def render(text: str, vars_: dict) -> str:
     return re.sub(r"\{\{(\w+)\}\}", lambda m: vars_.get(m.group(1), ICONS.get(m.group(1), m.group(0))), text)
 
 
+def img_attrs(html: str) -> str:
+    """SEO/CLS: every <img> gets real width/height, async decoding and lazy loading (except priority ones)."""
+    try:
+        from PIL import Image
+    except ImportError:
+        return html
+    cache = {}
+    def fix(m):
+        tag = m.group(0)
+        src = re.search(r'src="([^"]+)"', tag)
+        if not src or src.group(1).endswith(".svg") or not (ROOT / src.group(1)).exists():
+            return tag
+        path = src.group(1)
+        if path not in cache:
+            with Image.open(ROOT / path) as im:
+                cache[path] = im.size
+        w, h = cache[path]
+        tag = re.sub(r'\s(width|height)="\d+"', "", tag)
+        extra = f' width="{w}" height="{h}"'
+        if "decoding=" not in tag:
+            extra += ' decoding="async"'
+        if "loading=" not in tag and "fetchpriority" not in tag:
+            extra += ' loading="lazy"'
+        return tag[:-1].rstrip("/ ") + extra + ">"
+    return re.sub(r"<img\b[^>]*>", fix, html)
+
+
 def main():
     for page in sorted((SRC / "pages").glob("*.html")):
         raw = page.read_text()
-        vars_ = {"base": BASE, "page": "" if page.name == "index.html" else page.name, "ogtype": "website", "ogimage": "hero.jpg"}
+        vars_ = {"base": BASE, "page": "" if page.name == "index.html" else page.name, "ogtype": "website", "ogimage": "hero.jpg", "preload": "hero.webp", "faqld": FAQLD}
         vars_.update(re.findall(r"<!-- set:(\w+)=(.*?) -->", raw))
         raw = re.sub(r"<!-- set:\w+=.*? -->\n?", "", raw)
-        html = apply_typo(render(raw, vars_))
+        html = img_attrs(apply_typo(render(raw, vars_)))
         (ROOT / page.name).write_text(html)
         print("built", page.name)
 
