@@ -859,3 +859,58 @@ body.is-locked { overflow: hidden; }
   .portfolios .collage .lock__circle { transform: scale(.8); }
   .portfolios .split__media > .note, .portfolios .split__media > .btn { width: 100%; max-width: none; }
 }
+
+/* ---------- Round 8 (client feedback) ---------- */
+/* logo: PE monogram next to the horizontal wordmark */
+.logo { display: flex; align-items: center; gap: 10px; width: auto; }
+.logo__mono { display: block; width: 40px; height: auto; flex: none; }
+.logo__img { width: 172px; }
+@media (min-width: 1100px) { .logo { width: auto; } .logo__img { width: 190px; } .logo__mono { width: 44px; } }
+@media (min-width: 1100px) and (max-width: 1299px) { .logo { width: auto; } .logo__img { width: 164px; } .logo__mono { width: 40px; } }
+@media (min-width: 1300px) { .logo { width: auto; } .logo__img { width: 220px; } .logo__mono { width: 50px; } }
+.logo--footer { width: auto; max-width: none; }
+.logo--footer .logo__mono { width: 92px; }
+@media (min-width: 1100px) { .logo--footer .logo__mono { width: 104px; } }
+
+/* desktop nav: Media → Articles dropdown */
+.nav-drop { position: relative; }
+.nav-drop__menu { position: absolute; left: 50%; top: 100%; min-width: 150px; padding: 12px 18px; margin-top: 10px; background: var(--dark); color: var(--cream); transform: translate(-50%, 6px); opacity: 0; visibility: hidden; transition: opacity .35s var(--ease), transform .35s var(--ease), visibility 0s .35s; }
+.nav-drop__menu::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }
+.nav-drop:hover .nav-drop__menu, .nav-drop:focus-within .nav-drop__menu { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+.nav-drop__menu a { display: block; white-space: nowrap; }
+/* side menu: sub-rubric */
+.menu__nav a.menu__sub { font-size: 26px; padding-left: 44px; color: var(--gold-light); }
+@media (min-width: 768px) { .menu__nav a.menu__sub { font-size: 34px; padding-left: 52px; } }
+
+/* hero: one line under the logo, no bar, no button */
+.brandmark__tag { display: block; margin-top: 18px; font-family: var(--sans); font-weight: 500; font-size: 13px; line-height: 1.4; letter-spacing: .32em; text-indent: .32em; text-transform: uppercase; color: var(--gold-light); text-shadow: 0 1px 12px rgba(0, 0, 0, .55); }
+@media (min-width: 768px) { .brandmark__tag { font-size: 16px; } }
+@media (min-width: 1100px) { .brandmark__tag { font-size: 18px; margin-top: 22px; } }
+
+/* all buttons: the gold of the former WORLDWIDE bar */
+.btn--gold, .btn--outline { border: 0; color: #2e2008; background: linear-gradient(100deg, #8d6b2a 0%, #d8b867 18%, #f6e3a6 34%, #c69f52 52%, #f1d998 70%, #a7833f 88%, #8d6b2a 100%); background-size: 220% 100%; background-position: 30% 0; }
+.btn--gold .i-arrow, .btn--outline .i-arrow, .btn--gold .i-lock { color: #2e2008; }
+.btn--gold::before, .btn--outline::before { background: var(--gold-dark); }
+@media (hover: hover) { .btn--gold:hover, .btn--outline:hover { color: var(--white); } .btn--gold:hover .i-arrow, .btn--outline:hover .i-arrow, .btn--gold:hover .i-lock { color: var(--white); } }
+.round--gold { color: #2e2008; background: linear-gradient(120deg, #c69f52, #f6e3a6 50%, #a7833f); }
+
+/* contact form: smaller text, shorter button */
+.field { height: 56px; }
+.field--area { height: 88px; }
+.field input, .field textarea { font: 400 16px/24px var(--sans); padding: 26px 0 6px; }
+.field textarea { padding-top: 34px; }
+.field > span { top: 18px; font-size: 16px; line-height: 24px; }
+.field--area > span { top: 44px; }
+.field--area textarea:focus + span, .field--area textarea:not(:placeholder-shown) + span { transform: translateY(-30px) scale(.75); }
+.field input:focus + span, .field input:not(:placeholder-shown) + span { transform: translateY(-14px) scale(.75); }
+.contact__btn { width: auto; min-width: 230px; padding: 0 32px; height: 52px; }
+
+/* footer: 3 rubrics */
+.footer-cols { grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 22px; }
+.footer-col h3 a { color: inherit; }
+@media (min-width: 768px) { .footer-cols { grid-template-columns: repeat(3, 1fr); } }
+.contact__btn { align-self: flex-start; }
+.main-nav { align-items: center; }
+.nav-drop { display: flex; align-items: center; }
+.to-top { background: linear-gradient(120deg, #a7833f, #e6cb85 55%, #8d6b2a); color: #2e2008; }
+@media (max-width: 767px) { .brandmark__tag { font-size: 12px; letter-spacing: .2em; text-indent: .2em; } }
