@@ -780,7 +780,7 @@ body.is-locked { overflow: hidden; }
 .art-card__play .play__btn { color: #fff; }
 .art-card__play svg { width: 13px; height: 16px; margin-left: 3px; }
 @media (hover: hover) { .art-card:hover .art-card__play { background: rgba(27, 26, 24, .05); } .art-card:hover .art-card__play .play__btn { transform: scale(1.1); } }
-.grid .art-card__img, .grid .art-card--list .art-card__img { aspect-ratio: 2 / 3 !important; }
+.grid .art-card__img, .grid .art-card--list .art-card__img { aspect-ratio: 4 / 3 !important; }
 .art-card--list .art-card__excerpt { margin-bottom: 14px; }
 @media (min-width: 1100px) { .articles-home .art-card__title { font-size: 21px; } }
 
@@ -825,3 +825,21 @@ body.is-locked { overflow: hidden; }
 /* gold logotype over the hero photo needs a soft shadow to stay legible */
 .site-header--over .logo__img { filter: drop-shadow(0 1px 5px rgba(20, 14, 6, .55)) drop-shadow(0 0 14px rgba(20, 14, 6, .3)); }
 .logo__img { transition: filter .5s var(--ease); }
+
+/* ---------- Round 7 (2026-12-16) ---------- */
+/* article previews: smaller pictures, excerpt cut to five lines */
+.art-card__excerpt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; }
+.art-card--list .art-card__title { font-size: 24px; margin: 20px 0 10px; }
+.art-card--list .art-card__excerpt { font-size: 17px; line-height: 1.55; }
+.grid { gap: 48px; }
+@media (min-width: 640px) { .grid { gap: 48px 24px; } }
+@media (min-width: 1100px) { .grid .art-card--list .art-card__title { font-size: 22px; } .art-card--list .art-card__excerpt { font-size: 16px; } }
+/* footer without the skyline panorama; compact newsletter fields */
+.footer-body { padding-top: 56px; }
+.nl-field input { height: 44px; padding: 0 16px; font: 400 15px/22px var(--sans); }
+.nl-field input::placeholder { color: var(--mute, #7a7468); }
+.newsletter .btn { height: 44px; }
+@media (min-width: 768px) { .newsletter__fields { max-width: 640px; } }
+/* article carousels (home, article page): square previews, smaller excerpt */
+.carousel .art-card__img { aspect-ratio: 1; }
+.carousel .art-card__excerpt { font-size: 17px; line-height: 1.55; }
