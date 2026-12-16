@@ -72,12 +72,17 @@
 
   <!-- 01 · HERO -->
   <section class="hero" id="top">
-    <div class="hero__media"><img src="assets/img/hero.webp" alt="Elegant couple at an evening event" fetchpriority="high" width="1600" height="900" srcset="assets/img/hero-600.webp 600w, assets/img/hero.webp 1600w" sizes="100vw" decoding="async"></div>
+    <div class="hero__media" data-hero-slider>
+      <div class="hero__slide is-active"><picture><source media="(max-width: 767px) and (orientation: portrait)" srcset="assets/img/hero-1-m.webp"><source srcset="assets/img/hero-1-1280.webp 1280w, assets/img/hero-1.webp 1920w" sizes="100vw"><img src="assets/img/hero-1.webp" alt="Couple at the helm of a sailing yacht at sunset" fetchpriority="high" loading="eager" decoding="async" width="1920" height="1072"></picture></div>
+      <div class="hero__slide"><picture><source media="(max-width: 767px) and (orientation: portrait)" data-srcset="assets/img/hero-2-m.webp"><source data-srcset="assets/img/hero-2-1280.webp 1280w, assets/img/hero-2.webp 1672w" sizes="100vw"><img data-src="assets/img/hero-2.webp" alt="Couple walking along a tropical beach at golden hour" loading="eager" decoding="async" width="1672" height="941"></picture></div>
+      <div class="hero__slide"><picture><source media="(max-width: 767px) and (orientation: portrait)" data-srcset="assets/img/hero-3-m.webp"><source data-srcset="assets/img/hero-3-1280.webp 1280w, assets/img/hero-3.webp 1678w" sizes="100vw"><img data-src="assets/img/hero-3.webp" alt="Couple admiring art in a private gallery" loading="eager" decoding="async" width="1678" height="937"></picture></div>
+      <div class="hero__slide"><picture><source media="(max-width: 767px) and (orientation: portrait)" data-srcset="assets/img/hero-4-m.webp"><source data-srcset="assets/img/hero-4-1280.webp 1280w, assets/img/hero-4.webp 1535w" sizes="100vw"><img data-src="assets/img/hero-4.webp" alt="Couple walking past the Treasury in Petra" loading="eager" decoding="async" width="1535" height="1024"></picture></div>
+    </div>
     <span class="hero__shade-top"></span><span class="hero__shade-bottom"></span>
     <div class="hero__content container">
-      <p class="hero__eyebrow intro-anim" style="--i:0">THE&nbsp;ELITE INTERNATIONAL <br>INTRODUCTIONS AGENCY</p>
-      <h1 class="brandmark brandmark--logo intro-anim" style="--i:1"><img class="brandmark__logo" src="assets/img/logo.svg" alt="Prime Encounters — Premium Introductions" width="1095" height="188" loading="eager"> <span class="brandmark__tag">Elite Introductions Worldwide</span></h1>
+      <h1 class="brandmark brandmark--logo intro-anim" style="--i:1"><img class="brandmark__logo" src="assets/img/logo-word.svg" alt="Prime Encounters" width="1095" height="117" loading="eager"> <span class="brandmark__tag">Elite Introductions Worldwide</span></h1>
     </div>
+    <div class="hero__dots" data-hero-dots aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <a class="hero__scroll" href="#introduction" aria-label="Scroll down"><span></span></a>
   </section>
 

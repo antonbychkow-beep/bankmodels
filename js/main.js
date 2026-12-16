@@ -361,4 +361,37 @@
       if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(done, done); else done();
     });
   }
+
+  /* ---------- Hero slider ---------- */
+  (function () {
+    var root = $('[data-hero-slider]'); if (!root) return;
+    var slides = $$('.hero__slide', root), dots = $$('.hero__dots i');
+    var n = slides.length, cur = 0, timer = null, T = 6000;
+    if (n < 2) return;
+    function load(sl) {
+      $$('[data-srcset]', sl).forEach(function (e) { e.srcset = e.getAttribute('data-srcset'); e.removeAttribute('data-srcset'); });
+      $$('img[data-src]', sl).forEach(function (e) { e.src = e.getAttribute('data-src'); e.removeAttribute('data-src'); });
+    }
+    function mark() {
+      dots.forEach(function (d, i) { d.classList.remove('is-on'); d.classList.toggle('is-done', i < cur); });
+      if (dots[cur]) { void dots[cur].offsetWidth; dots[cur].classList.add('is-on'); }
+    }
+    function go(i) {
+      slides[cur].classList.remove('is-active');
+      cur = (i + n) % n; load(slides[cur]); load(slides[(cur + 1) % n]);
+      slides[cur].classList.add('is-active'); mark(); plan();
+    }
+    function plan() { clearTimeout(timer); if (!reduce) timer = setTimeout(function () { go(cur + 1); }, T); }
+    document.documentElement.style.setProperty('--hero-t', T / 1000 + 's');
+    window.addEventListener('load', function () { load(slides[1]); setTimeout(function () { slides.forEach(load); }, 1500); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(timer); else plan(); });
+    // swipe on touch screens
+    var x0 = null, hero = root.parentNode;
+    hero.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    hero.addEventListener('touchend', function (e) {
+      if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+    mark(); plan();
+  })();
 })();
