@@ -844,7 +844,7 @@ body.is-locked { overflow: hidden; }
 .carousel .art-card__excerpt { font-size: 17px; line-height: 1.55; }
 
 /* hero: client's Prime Encounters logo instead of the text logotype */
-.brandmark__logo { display: block; width: min(84vw, 330px); height: auto; filter: drop-shadow(0 2px 10px rgba(0, 0, 0, .35)); }
+.brandmark__logo { display: block; width: min(84vw, 330px); height: auto; }
 @media (min-width: 768px) { .brandmark__logo { width: 480px; } }
 @media (min-width: 1100px) { .brandmark__logo { width: 560px; } }
 .brandmark--logo .brandmark__bar { margin-top: 18px; }

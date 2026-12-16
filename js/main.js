@@ -40,9 +40,7 @@
     var vh = window.innerHeight;
     if (header) {
       header.classList.toggle('is-solid', y > 40);
-      var menuOpen = document.body.classList.contains('is-locked');
-      header.classList.toggle('is-hidden', !menuOpen && y > vh * 0.9 && y > lastY + 2);
-      if (y < lastY - 2) header.classList.remove('is-hidden');
+      // the header stays pinned: no hide-on-scroll (client request, round 7)
     }
     if (toTop) toTop.classList.toggle('is-visible', y > vh * 1.5);
     if (readBar && article) {
