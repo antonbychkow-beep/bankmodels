@@ -941,3 +941,4 @@ body.is-locked { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .hero__media .hero__slide img { transition: none; transform: none; } }
 /* buttons: not bold */
 .btn { font-weight: 500; }
+.nav-drop__menu { background: rgba(255, 255, 255, .98); color: var(--gold-dark); box-shadow: 0 10px 30px rgba(51, 38, 20, .1); border-top: 1px solid rgba(136, 115, 68, .25); }
