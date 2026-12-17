@@ -973,3 +973,9 @@ body.is-locked { overflow: hidden; }
 @media (min-width: 1100px) { .grid { grid-template-columns: repeat(4, 1fr); gap: 48px 24px; } .grid .art-card--list .art-card__title { font-size: 21px; } .art-card--list .art-card__excerpt { font-size: 14px; } }
 .grid .link { font-size: 14px; letter-spacing: .1em; }
 @media (min-width: 1100px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 56px 32px; } }
+/* hero: keep heads in frame on wide, short screens */
+@media (min-width: 768px) {
+  .hero__media .hero__slide:nth-child(1) img { object-position: 50% 22% !important; }
+  .hero__media .hero__slide:nth-child(2) img { object-position: 45% 45% !important; }
+  .hero__media .hero__slide:nth-child(3) img { object-position: 50% 0% !important; }
+}
