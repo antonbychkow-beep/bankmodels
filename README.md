@@ -8,7 +8,7 @@ Next step: convert to a custom WordPress theme, with no page builder.
 |---|---|
 | `index.html` | Home (mobile design "Variant A · 390", animated) |
 | `articles.html` | Articles list (category tabs, "Load more") |
-| `article.html` | Single article (table of contents, reading progress, related) |
+| `luxury-without-ownership.html` | Single article (table of contents, reading progress, related) |
 
 ## Structure
 ```
