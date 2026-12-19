@@ -979,3 +979,22 @@ body.is-locked { overflow: hidden; }
   .hero__media .hero__slide:nth-child(2) img { object-position: 45% 45% !important; }
   .hero__media .hero__slide:nth-child(3) img { object-position: 50% 0% !important; }
 }
+/* ---------- Round 10: home text at the article size (mobile 19/30, desktop 20/32) ---------- */
+.page-home { --fs-body: 19px; --lh-body: 30px; --fs-lead: 22px; --lh-lead: 30px; --fs-acc: 22px; --fs-eyebrow: 14px; --fs-label: 15px; }
+@media (min-width: 768px) { .page-home { --fs-body: 20px; --lh-body: 32px; --fs-lead: 24px; --lh-lead: 34px; --fs-acc: 24px; } }
+.page-home .eyebrow { line-height: 22px; }
+.page-home .acc__head, .page-home .acc--gold .acc__head { padding: 16px 0; gap: 12px; }
+.page-home .acc__title { line-height: 30px; }
+.page-home .acc__num { font-size: 13px; line-height: 20px; }
+.page-home .acc__body p { padding-bottom: 18px; }
+.page-home .note { font-size: 20px; line-height: 28px; }
+.page-home .play { font-size: 13px; }
+.page-home .lock__label { font-size: 13px; }
+.page-home .link { line-height: 22px; }
+.page-home .port-text { gap: 14px; }
+.page-home .btn { height: 52px; }
+/* footer (same on every page) */
+.footer-col { font-size: 15px; line-height: 24px; }
+.footer-about p, .footer-mail { font-size: 16px; line-height: 26px; }
+.footer-about h3, .footer-touch h3, .footer-col h3 { font-size: 15px; line-height: 24px; }
+.footer-bottom { font-size: 13px; line-height: 20px; }
