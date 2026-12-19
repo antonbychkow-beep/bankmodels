@@ -998,3 +998,10 @@ body.is-locked { overflow: hidden; }
 .footer-about p, .footer-mail { font-size: 16px; line-height: 26px; }
 .footer-about h3, .footer-touch h3, .footer-col h3 { font-size: 15px; line-height: 24px; }
 .footer-bottom { font-size: 13px; line-height: 20px; }
+/* Round 10b: tighter lines, wider accordion text, no gold line in Portfolios */
+.page-home { --lh-body: 27px; --lh-lead: 28px; }
+@media (min-width: 768px) { .page-home { --lh-body: 29px; --lh-lead: 32px; } }
+.page-home .acc__body p, .page-home .acc--gold .acc__body p { padding: 0 0 16px 0; }
+.page-home .port-text { padding-left: 0; }
+.page-home .port-text::before { content: none; }
+.page-home .faq .split__media { gap: 24px; }
