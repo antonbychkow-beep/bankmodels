@@ -1005,3 +1005,12 @@ body.is-locked { overflow: hidden; }
 .page-home .port-text { padding-left: 0; }
 .page-home .port-text::before { content: none; }
 .page-home .faq .split__media { gap: 24px; }
+/* Round 11 (desktop): newsletter button, FAQ alignment, Articles header */
+.footer .newsletter .btn, .page-home .newsletter .btn { height: 44px; padding: 0 22px; gap: 10px; font-size: 13px; }
+@media (min-width: 768px) { .newsletter .nl-field { height: 44px; } .newsletter .btn { width: 168px; } }
+@media (min-width: 1100px) {
+  .page-home .faq .split__text { padding-top: 34px; }
+  .page-home .articles-home .sec-head--row { align-items: flex-end; }
+  .page-home .articles-home .sec-head--row > :last-child { max-width: 480px; padding-bottom: 6px; }
+  .page-home .articles-home .sec-head--row .body-text { font-size: 16px; line-height: 24px; }
+}
