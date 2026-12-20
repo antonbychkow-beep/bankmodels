@@ -1022,3 +1022,9 @@ body.is-locked { overflow: hidden; }
   .portfolios .collage__private:nth-child(3) { left: 51.5%; }
   .portfolios .split__media > .note, .portfolios .split__media > .btn { width: 100%; }
 }
+/* Round 13: phone hero uses its own portrait photos (hero-N-m.webp, 2:3); focus on the couples */
+@media (max-width: 767px) and (orientation: portrait) {
+  .hero__slide:nth-child(1) img { object-position: 58% 50% !important; }
+  .hero__slide:nth-child(2) img { object-position: 40% 50% !important; }
+  .hero__slide:nth-child(3) img { object-position: 38% 50% !important; }
+}
