@@ -1009,8 +1009,16 @@ body.is-locked { overflow: hidden; }
 .footer .newsletter .btn, .page-home .newsletter .btn { height: 44px; padding: 0 22px; gap: 10px; font-size: 13px; }
 @media (min-width: 768px) { .newsletter .nl-field { height: 44px; } .newsletter .btn { width: 168px; } }
 @media (min-width: 1100px) {
-  .page-home .faq .split__text { padding-top: 34px; }
+  .page-home .faq .split__text { padding-top: 64px; }
   .page-home .articles-home .sec-head--row { align-items: flex-end; }
   .page-home .articles-home .sec-head--row > :last-child { max-width: 480px; padding-bottom: 6px; }
   .page-home .articles-home .sec-head--row .body-text { font-size: 16px; line-height: 24px; }
+}
+/* Round 12 (mobile): Portfolios collage spans the full text width */
+@media (max-width: 1099px) {
+  .portfolios .collage__main { left: 0; width: 100%; }
+  .portfolios .collage__private { width: 48.5%; }
+  .portfolios .collage__private:nth-child(2) { left: 0; }
+  .portfolios .collage__private:nth-child(3) { left: 51.5%; }
+  .portfolios .split__media > .note, .portfolios .split__media > .btn { width: 100%; }
 }
