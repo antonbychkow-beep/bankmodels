@@ -10,12 +10,14 @@ Typography: after short words (a, the, of, to ...) and before dashes a non-break
 space is inserted, so a short word never hangs at the end of a line.
 Run:  python3 build.py
 """
+import hashlib
 import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).parent
 BASE = "https://antonbychkow-beep.github.io/bankmodels/"  # change to the real domain on launch
 SRC = ROOT / "src"
+VER = hashlib.md5(b"".join((ROOT / f).read_bytes() for f in ("css/style.css", "js/main.js"))).hexdigest()[:8]  # cache-busting for css/js
 FAQLD = (SRC / "faq.json").read_text().strip() if (SRC / "faq.json").exists() else "{}"
 
 ICONS = {
@@ -112,7 +114,7 @@ def img_attrs(html: str) -> str:
 def main():
     for page in sorted((SRC / "pages").glob("*.html")):
         raw = page.read_text()
-        vars_ = {"base": BASE, "page": "" if page.name == "index.html" else page.name, "ogtype": "website", "ogimage": "hero.jpg", "preload": "hero.webp", "faqld": FAQLD}
+        vars_ = {"base": BASE, "page": "" if page.name == "index.html" else page.name, "ogtype": "website", "ogimage": "hero.jpg", "preload": "hero.webp", "faqld": FAQLD, "ver": VER}
         vars_.update(re.findall(r"<!-- set:(\w+)=(.*?) -->", raw))
         raw = re.sub(r"<!-- set:\w+=.*? -->\n?", "", raw)
         html = img_attrs(apply_typo(render(raw, vars_)))
