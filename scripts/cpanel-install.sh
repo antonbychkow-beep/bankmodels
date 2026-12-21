@@ -30,7 +30,7 @@ command -v uapi >/dev/null || die "cPanel command 'uapi' is not available in thi
 command -v curl >/dev/null || die "curl is not available"
 [ -d "$DOCROOT" ] || die "Web folder $DOCROOT does not exist"
 [ ! -e "$DOCROOT/wp-config.php" ] || die "WordPress is already installed in $DOCROOT (wp-config.php found). Nothing was changed."
-OTHER="$(ls -A "$DOCROOT" | grep -v -x -E 'cgi-bin|\.well-known|\.htaccess|index\.html|index\.php|default\.html|favicon\.ico|\.ftpquota|error_log' || true)"
+OTHER="$(ls -A "$DOCROOT" | grep -v -x -E 'cgi-bin|\.well-known|\.htaccess|index\.html|index\.php|default\.html|favicon\.ico|\.ftpquota|error_log|php\.ini|\.user\.ini' || true)"
 [ -z "$OTHER" ] || die "The web folder is not empty, so I did not touch it. Found: $(echo $OTHER | tr '\n' ' ')"
 [ ! -e "$THEME_DST" ] || die "$THEME_DST already exists"
 echo "OK: PHP $(php -r 'echo PHP_VERSION;'), empty web folder $DOCROOT"
