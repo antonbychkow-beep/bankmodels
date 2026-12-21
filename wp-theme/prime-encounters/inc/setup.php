@@ -1,0 +1,155 @@
+<?php
+if (!defined('ABSPATH')) { exit; }
+
+add_action('after_setup_theme', function () {
+    add_theme_support('title-tag');
+    add_theme_support('post-thumbnails');
+    add_theme_support('html5', ['search-form', 'gallery', 'caption', 'style', 'script']);
+    add_post_type_support('page', 'excerpt');
+    add_image_size('pe-card', 800, 1200, true);
+});
+
+/* Site is in English; British spelling for search engines */
+add_filter('language_attributes', function ($out) {
+    return preg_replace('/lang="[^"]*"/', 'lang="en-GB"', $out);
+});
+
+/* Styles and scripts */
+add_action('wp_enqueue_scripts', function () {
+    wp_enqueue_style(
+        'pe-fonts',
+        'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Montserrat:wght@400;500;600&display=swap',
+        [],
+        null
+    );
+    wp_enqueue_style('pe-style', PE_URI . '/css/style.css', ['pe-fonts'], filemtime(PE_DIR . '/css/style.css'));
+    wp_enqueue_style('pe-wp', PE_URI . '/css/wp.css', ['pe-style'], filemtime(PE_DIR . '/css/wp.css'));
+    wp_enqueue_script('pe-main', PE_URI . '/js/main.js', [], filemtime(PE_DIR . '/js/main.js'), ['in_footer' => true, 'strategy' => 'defer']);
+    wp_add_inline_script('pe-main', 'window.PE=' . wp_json_encode(['ajax' => admin_url('admin-ajax.php')]) . ';', 'before');
+
+    // The theme does not use the block editor front-end styles
+    wp_dequeue_style('wp-block-library');
+    wp_dequeue_style('wp-block-library-theme');
+    wp_dequeue_style('global-styles');
+    wp_dequeue_style('classic-theme-styles');
+}, 20);
+
+
+/* Fonts preconnect */
+add_filter('wp_resource_hints', function ($urls, $type) {
+    if ($type === 'preconnect') {
+        $urls[] = 'https://fonts.googleapis.com';
+        $urls[] = ['href' => 'https://fonts.gstatic.com', 'crossorigin' => 'anonymous'];
+    }
+    return $urls;
+}, 10, 2);
+
+/* Body classes used by the stylesheet */
+add_filter('body_class', function ($classes) {
+    if (is_front_page()) {
+        $classes[] = 'page-home';
+    } elseif (is_home() || is_archive() || is_search()) {
+        $classes[] = 'page-inner';
+        $classes[] = 'page-articles';
+    } elseif (is_singular('post')) {
+        $classes[] = 'page-inner';
+        $classes[] = 'page-article';
+    } else {
+        $classes[] = 'page-inner';
+        $classes[] = 'page-legal';
+    }
+    return $classes;
+});
+
+/* Clean <head>: no version numbers, emoji, embeds, feeds links we do not need */
+remove_action('wp_enqueue_scripts', 'wp_enqueue_global_styles');
+remove_action('wp_footer', 'wp_enqueue_global_styles', 1);
+remove_action('wp_body_open', 'wp_global_styles_render_svg_filters');
+add_filter('wp_img_tag_add_auto_sizes', '__return_false');
+remove_action('wp_head', 'wp_generator');
+remove_action('wp_head', 'wlwmanifest_link');
+remove_action('wp_head', 'rsd_link');
+remove_action('wp_head', 'wp_shortlink_wp_head');
+remove_action('wp_head', 'print_emoji_detection_script', 7);
+remove_action('wp_print_styles', 'print_emoji_styles');
+remove_action('wp_head', 'wp_oembed_add_discovery_links');
+remove_action('wp_head', 'wp_oembed_add_host_js');
+remove_action('wp_head', 'feed_links_extra', 3);
+remove_action('wp_head', 'rest_output_link_wp_head');
+remove_action('template_redirect', 'rest_output_link_header', 11);
+add_filter('xmlrpc_enabled', '__return_false');
+add_filter('the_generator', '__return_empty_string');
+if (!defined('DISALLOW_FILE_EDIT')) { define('DISALLOW_FILE_EDIT', true); }
+
+/* No comments on this site */
+add_action('init', function () {
+    remove_post_type_support('post', 'comments');
+    remove_post_type_support('post', 'trackbacks');
+    remove_post_type_support('page', 'comments');
+});
+add_filter('comments_open', '__return_false', 20, 2);
+add_filter('pings_open', '__return_false', 20, 2);
+add_action('admin_menu', function () { remove_menu_page('edit-comments.php'); });
+
+/* Articles list: 12 per page */
+add_action('pre_get_posts', function ($q) {
+    if (!is_admin() && $q->is_main_query() && ($q->is_home() || $q->is_archive())) {
+        $q->set('posts_per_page', 12);
+    }
+});
+
+/* Post excerpts: plain text for cards */
+add_filter('excerpt_more', function () { return '…'; });
+add_filter('excerpt_length', function () { return 40; });
+
+/* Helpers */
+function pe_url($path = '') { return esc_url(PE_URI . '/' . ltrim($path, '/')); }
+function pe_img($file) { return pe_url('assets/img/' . $file); }
+function pe_articles_url() {
+    $id = (int) get_option('page_for_posts');
+    return $id ? get_permalink($id) : home_url('/articles/');
+}
+function pe_arrow() {
+    return '<svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg>';
+}
+
+/* Card image: featured image, cropped 2:3 */
+function pe_card_image($size = 'pe-card') {
+    if (has_post_thumbnail()) {
+        return get_the_post_thumbnail(null, $size, ['loading' => 'lazy', 'decoding' => 'async', 'alt' => get_the_title()]);
+    }
+    return '<img src="' . pe_img('list1.webp') . '" alt="' . esc_attr(get_the_title()) . '" loading="lazy" width="800" height="1200">';
+}
+
+/* Square cover at the top of an article: "cover" field, else the featured image */
+function pe_cover_image() {
+    $id = (int) get_post_meta(get_the_ID(), 'pe_cover', true);
+    if (!$id) { $id = (int) get_post_thumbnail_id(); }
+    if (!$id) { return ''; }
+    return wp_get_attachment_image($id, 'large', false, ['fetchpriority' => 'high', 'decoding' => 'async', 'alt' => get_post_meta($id, '_wp_attachment_image_alt', true) ?: get_the_title()]);
+}
+
+/* Adds ids to h2 headings and returns a table of contents */
+function pe_prepare_article($html) {
+    $toc = [];
+    $used = [];
+    $html = preg_replace_callback('#<h2([^>]*)>(.*?)</h2>#is', function ($m) use (&$toc, &$used) {
+        $text = trim(wp_strip_all_tags($m[2]));
+        if (preg_match('/\sid="([^"]+)"/', $m[1], $idm)) {
+            $id = $idm[1];
+            $attrs = $m[1];
+        } else {
+            $id = sanitize_title($text) ?: 'section';
+            $base = $id; $n = 2;
+            while (isset($used[$id])) { $id = $base . '-' . $n++; }
+            $attrs = $m[1] . ' id="' . esc_attr($id) . '"';
+        }
+        $used[$id] = true;
+        $toc[] = [$id, $text];
+        return '<h2' . $attrs . '>' . $m[2] . '</h2>';
+    }, $html);
+    return ['toc' => $toc, 'html' => $html];
+}
+
+/* Images inside imported article text point to the theme folder */
+add_filter('the_content', function ($c) { return str_replace('@@THEME@@', PE_URI, $c); }, 9);

@@ -288,7 +288,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeModal(); setMenu(false); } });
   window.bmOpenModal = openModal;
 
-  /* ---------- Forms (front-end only; wire to WordPress later) ---------- */
+  /* ---------- Forms (static preview: modal only; WordPress: admin-ajax) ---------- */
   $$('[data-form]').forEach(function (form) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -300,7 +300,24 @@
         if (!valid && ok) { f.focus(); ok = false; }
       });
       if (!ok) return;
-      openModal(form.getAttribute('data-form'));
+      var kind = form.getAttribute('data-form');
+      if (window.PE && window.PE.ajax) {
+        /* WordPress: send to admin-ajax (theme inc/forms.php) */
+        var fd = new FormData(form);
+        fd.append('action', 'pe_' + kind);
+        fd.append('nonce', window.PE.nonce);
+        var btn = $('button[type="submit"]', form); if (btn) btn.disabled = true;
+        fetch(window.PE.ajax, { method: 'POST', body: fd, credentials: 'same-origin' })
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            if (j && j.success) { openModal(kind); form.reset(); }
+            else { window.alert((j && j.data && j.data.message) || 'Sorry, something went wrong. Please try again or email us.'); }
+          })
+          .catch(function () { window.alert('Sorry, something went wrong. Please try again or email us.'); })
+          .then(function () { if (btn) btn.disabled = false; });
+        return;
+      }
+      openModal(kind);
       form.reset();
     });
     form.addEventListener('input', function (e) { var w = e.target.closest('.field, .nl-field'); if (w) w.classList.remove('is-error'); });

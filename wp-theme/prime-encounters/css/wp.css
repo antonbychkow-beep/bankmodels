@@ -1,0 +1,11 @@
+/* WordPress-only additions */
+.pagination { display: flex; justify-content: center; gap: 10px; padding: 56px 0 0; }
+.pagination .page-numbers { min-width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line); color: var(--gold-dark); font-size: 15px; letter-spacing: .08em; }
+.pagination .page-numbers.current { background: var(--gold); border-color: var(--gold); color: var(--white); }
+.pe-hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
+.screen-reader-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.empty-note { text-align: center; padding: 80px 0; }
+.not-found { text-align: center; padding: 160px 0 120px; }
+.not-found .btn { margin-top: 32px; }
+.prose img, .prose figure { max-width: 100%; height: auto; }
+.prose .alignleft, .prose .alignright { max-width: 50%; }
