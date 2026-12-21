@@ -12,6 +12,7 @@
 #   5. adds one cron line that pulls theme updates from GitHub every 5 minutes
 # The generated passwords are printed once at the end and saved to ~/.pe-install-secrets (readable only by you).
 set -euo pipefail
+trap 'echo "STOPPED: a command failed near line $LINENO of the installer. Send this screen to the developer." >&2' ERR
 
 DOMAIN="${1:-}"; EMAIL="${2:-}"; SCHEME="${PE_SCHEME:-https}"; DOCROOT="${PE_DOCROOT:-$HOME/public_html}"
 [ -n "$DOMAIN" ] && [ -n "$EMAIL" ] || { echo "Usage: bash pe-install.sh DOMAIN ADMIN_EMAIL   (example: bash pe-install.sh primeencounters.com me@mail.com)"; exit 1; }
@@ -45,11 +46,15 @@ WP="php $HOME/bin/wp --path=$DOCROOT"
 php "$HOME/bin/wp" --info >/dev/null || die "wp-cli does not run"
 
 say "3/6 Database"
-rand() { LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c "$1"; }
+rand() { local s; s="$(head -c 120 /dev/urandom | base64 | tr -dc 'A-Za-z0-9')"; printf '%s' "${s:0:$1}"; }
 DB_NAME="${USER}_wp"; DB_USER="${USER}_wp"; DB_PASS="$(rand 24)"
-uapi Mysql create_database name="$DB_NAME" | grep -q 'status: 1' || die "Could not create database $DB_NAME (it may already exist). Nothing else was changed."
-uapi Mysql create_user name="$DB_USER" password="$DB_PASS" | grep -q 'status: 1' || die "Could not create database user $DB_USER"
-uapi Mysql set_privileges_on_database user="$DB_USER" database="$DB_NAME" privileges=ALL%20PRIVILEGES | grep -q 'status: 1' || die "Could not give the user access to the database"
+[ "${#DB_PASS}" -ge 20 ] || die "Could not generate a password"
+OUT="$(uapi Mysql create_database name="$DB_NAME" 2>&1 || true)"
+case "$OUT" in *"status: 1"*) ;; *) echo "$OUT" | tail -n 8; die "Could not create database $DB_NAME (it may already exist). Nothing else was changed." ;; esac
+OUT="$(uapi Mysql create_user name="$DB_USER" password="$DB_PASS" 2>&1 || true)"
+case "$OUT" in *"status: 1"*) ;; *) echo "$OUT" | tail -n 8 | sed "s/$DB_PASS/***/g"; die "Could not create database user $DB_USER" ;; esac
+OUT="$(uapi Mysql set_privileges_on_database user="$DB_USER" database="$DB_NAME" privileges=ALL%20PRIVILEGES 2>&1 || true)"
+case "$OUT" in *"status: 1"*) ;; *) echo "$OUT" | tail -n 8; die "Could not give the user access to the database" ;; esac
 echo "OK: database $DB_NAME"
 
 say "4/6 WordPress"
