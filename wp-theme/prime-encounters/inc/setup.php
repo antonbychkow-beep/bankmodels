@@ -153,3 +153,20 @@ function pe_prepare_article($html) {
 
 /* Images inside imported article text point to the theme folder */
 add_filter('the_content', function ($c) { return str_replace('@@THEME@@', PE_URI, $c); }, 9);
+
+/* Do not reveal login names: no /?author=1 redirect, no public user list in the REST API */
+add_filter('redirect_canonical', function ($redirect, $requested) {
+    if (isset($_GET['author']) || preg_match('#/author/#', $requested)) { return false; }
+    return $redirect;
+}, 10, 2);
+add_action('parse_request', function ($wp) {
+    if (isset($_GET['author']) && !is_user_logged_in()) { wp_safe_redirect(home_url('/'), 301); exit; }
+});
+add_filter('rest_endpoints', function ($endpoints) {
+    if (!is_user_logged_in()) {
+        foreach (array_keys($endpoints) as $route) {
+            if (strpos($route, '/wp/v2/users') === 0) { unset($endpoints[$route]); }
+        }
+    }
+    return $endpoints;
+});
