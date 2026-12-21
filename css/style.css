@@ -1028,3 +1028,7 @@ body.is-locked { overflow: hidden; }
   .hero__slide:nth-child(2) img { object-position: 40% 50% !important; }
   .hero__slide:nth-child(3) img { object-position: 38% 50% !important; }
 }
+/* Round 14: the page must never pan sideways on phones (in-app browsers included) */
+html { overflow-x: hidden; overflow-x: clip; max-width: 100%; overscroll-behavior-x: none; }
+body { overflow-x: hidden; overflow-x: clip; max-width: 100%; position: relative; overscroll-behavior-x: none; }
+main, .site-footer, footer { max-width: 100%; overflow-x: clip; }
