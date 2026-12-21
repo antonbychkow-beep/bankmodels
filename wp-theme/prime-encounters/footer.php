@@ -39,7 +39,7 @@
       </div>
 
       <div class="footer-bottom">
-        <p>© <?php echo esc_html(gmdate('Y')); ?>&nbsp; Prime Encounters&nbsp;– All&nbsp;Rights Reserved</p>
+        <p>© <?php echo esc_html(max(2027, (int) gmdate('Y'))); ?>&nbsp; Prime Encounters&nbsp;– All&nbsp;Rights Reserved</p>
         <p><a href="<?php echo esc_url(home_url('/terms-of-service/')); ?>">TERMS OF&nbsp;SERVICE</a>&nbsp; | &nbsp;<a href="<?php echo esc_url(home_url('/privacy-policy/')); ?>">PRIVACY POLICY</a>&nbsp; | &nbsp;<a href="<?php echo esc_url(home_url('/cookie-policy/')); ?>">COOKIES</a></p>
       </div>
     </div>

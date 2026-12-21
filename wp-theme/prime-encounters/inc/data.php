@@ -30,8 +30,8 @@ function pe_settings() {
         'pinterest'      => 'https://www.pinterest.co.uk/bankmodelsagency/',
         'mastodon'       => 'https://mastodon.social/@bankmodels1',
         'substack'       => 'https://bankmodelsagency.substack.com/',
-        'home_title'     => 'Elite Introductions & Elite Travel Companion — Prime Encounters',
-        'home_desc'      => 'Prime Encounters is an elite international introductions agency: discreet dating and travel companions in Dubai, London, New York, Milan and worldwide. Verified, private portfolios.',
+        'home_title'     => 'Elite Introductions & Travel Companion — Prime Encounters',
+        'home_desc'      => 'Elite international introductions and discreet travel companions in Dubai, London, New York, Milan and worldwide. Verified, private portfolios.',
         'og_image'       => 0,
         'hero'           => [],
     ];

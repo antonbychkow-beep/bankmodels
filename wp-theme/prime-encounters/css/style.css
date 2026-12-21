@@ -1032,3 +1032,8 @@ body.is-locked { overflow: hidden; }
 html { overflow-x: hidden; overflow-x: clip; max-width: 100%; overscroll-behavior-x: none; }
 body { overflow-x: hidden; overflow-x: clip; max-width: 100%; position: relative; overscroll-behavior-x: none; }
 main, .site-footer, footer { max-width: 100%; overflow-x: clip; }
+/* Round 16: one footer everywhere. It no longer inherits type sizes from the page it sits on. */
+.site-footer { --fs-body: 16px; --lh-body: 24px; --fs-label: 13px; --fs-small: 14px; --fs-eyebrow: 14px; font-size: 15px; line-height: 24px; }
+.site-footer .newsletter .btn { height: 44px; padding: 0 22px; gap: 10px; font-size: 13px; line-height: 1; }
+.site-footer .newsletter .nl-field input { font-size: 15px; line-height: 22px; }
+@media (min-width: 768px) { .site-footer .newsletter .btn { width: 168px; } }

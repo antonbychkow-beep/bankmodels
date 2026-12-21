@@ -40,7 +40,10 @@ add_filter('pre_get_document_title', function ($t) {
     }
     if (is_singular()) {
         $custom = get_post_meta(get_the_ID(), 'pe_seo_title', true);
-        return esc_html($custom ?: html_entity_decode(get_the_title(), ENT_QUOTES, 'UTF-8') . ' — ' . PE_BRAND);
+        if ($custom) { return esc_html($custom); }
+        $t = html_entity_decode(get_the_title(), ENT_QUOTES, 'UTF-8');
+        $full = $t . ' — ' . PE_BRAND;
+        return esc_html(mb_strlen($full) > 62 ? $t : $full);   // keep the title within what Google shows
     }
     if (is_404()) { return 'Page not found — ' . PE_BRAND; }
     return $t;

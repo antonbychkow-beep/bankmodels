@@ -69,7 +69,7 @@ footer_html = footer_html.replace('mailto:info@primeencounters.com', 'mailto:<?p
 footer_html = footer_html.replace('>info@primeencounters.com</a>', '><?php echo esc_html(pe_setting(\'email\')); ?></a>')
 footer_html = footer_html.replace('https://x.com/Bankmodels1', "<?php echo esc_url(pe_setting('x')); ?>")
 footer_html = footer_html.replace('https://www.pinterest.co.uk/bankmodelsagency/', "<?php echo esc_url(pe_setting('pinterest')); ?>")
-footer_html = re.sub(r'© 20\d\d', '© <?php echo esc_html(gmdate(\'Y\')); ?>', footer_html)
+footer_html = re.sub(r'© 20\d\d', '© <?php echo esc_html(max(2027, (int) gmdate(\'Y\'))); ?>', footer_html)
 # honeypot in the newsletter form
 footer_html = footer_html.replace('<div class="newsletter__fields">', '<input class="pe-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">\n        <div class="newsletter__fields">')
 write("footer.php", "</main>\n" + footer_html + "<?php wp_footer(); ?>\n</body>\n</html>\n")
