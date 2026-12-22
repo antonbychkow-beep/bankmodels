@@ -137,3 +137,17 @@ docs/PROJECT_HISTORY.md этот файл
 - Расстояния между блоками: измерять `getBoundingClientRect` у блоков верхнего уровня (учитывать, что элементы с `data-reveal` смещены на 28px до появления).
 - Ссылки: собрать все `a[href]`, для внутренних проверить статус и наличие `id` якоря, для внешних — запрос.
 - JSON-LD: распарсить все `<script type="application/ld+json">`.
+
+## Раунд 17–20 (WordPress + WPBakery)
+
+- Мобильный hero больше не закрывает вьюпорт целиком (`height: calc(100svh - 2px)`), иначе PageSpeed даёт NO_LCP.
+- Шрифты хостятся в теме (`assets/fonts`, @font-face в начале `css/style.css`), запросов к Google нет.
+- Баннер cookie (`data-cookie`, localStorage `pe-cookie-consent`, событие `pe:consent`).
+- Юридические тексты и статья: везде Prime Encounters (в тексте больше нет BankModels, остались только старые ссылки соцсетей по решению пользователя).
+- Почта заявок: ящик info@ существует на хостинге, SPF/DKIM/MX проверены, форма доставляет письма.
+- Вертикальные фото на телефоне увеличены (Introduction и Travel) — раунд 20 в `css/style.css`.
+- **WPBakery (js_composer 9.2, лицензия куплена заказчиком).** Главная страница = шорткоды `pe_hero`, `pe_intro`, `pe_travel`, `pe_portfolios`, `pe_contact`, `pe_faq`, `pe_articles` внутри `[vc_row][vc_column]`. Разметка элементов генерируется `build_builder.py` из `front-page.php` (запускается из `build_theme.py`) в `inc/builder-render.php`; `inc/builder.php` — ручной: хелперы, `vc_map`, FAQ → JSON-LD. Тексты по умолчанию = текущие тексты, поэтому пустой элемент выглядит как раньше. Без плагина тема работает (пустая Home → `pe_default_home()`, обёртки vc_* пропускаются). Дизайн сверен с живым сайтом: высоты всех секций совпадают (1440 и 390 px).
+- Тексты подвала редактируются в Settings → Prime Encounters (поля `f_*`).
+- Плагин на живой сайт: сервер на PHP 8.1.35, а WPBakery 9.2 требует PHP 8.2 — нужно переключить PHP домена в cPanel (MultiPHP Manager), затем загрузить zip, активировать лицензию, записать в Home `pe_default_home()` (см. install.php).
+- Бэкап до WPBakery: ветка `archive/v3-wp-before-builder`.
+- Старый nulled-архив (wordpress-premium) НЕ использовать.
