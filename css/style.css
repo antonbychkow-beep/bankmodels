@@ -1185,3 +1185,14 @@ main, .site-footer, footer { max-width: 100%; overflow-x: clip; }
   .cookie__btns { gap: 8px; }
   .cookie__btn { height: 32px; padding: 0 8px; font-size: 10.5px; letter-spacing: .1em; }
 }
+/* Round 20: larger portrait photos on phones (Introduction frame, Travel stack) */
+@media (max-width: 767px) {
+  .framed--intro { width: 100%; }
+  .framed--intro .framed__img { width: 92%; }
+  .framed--intro .framed__deco { width: 92%; }
+  .stack__stage { aspect-ratio: 342 / 450; }
+  .stack__slide { width: 87%; }
+  .stack__slide[data-pos="1"] { transform: translate(17%, 6%) scale(.9); }
+  .stack__slide[data-pos="2"] { transform: translate(33%, 12%) scale(.8); }
+  .stack__slide[data-pos="3"] { transform: translate(40%, 16%) scale(.7); }
+}
