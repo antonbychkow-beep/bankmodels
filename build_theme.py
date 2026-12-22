@@ -189,7 +189,31 @@ pm = re.sub(r'<p class="legal__updated intro-anim" style="--i:3">.*?</p>', '<?ph
 a = pm.index('<article class="legal">') + len('<article class="legal">'); b = pm.index('</article>')
 pm = pm[:a] + "\n<?php the_content(); ?>\n    " + pm[b:]
 pm = wp_urls(pm)
-write("page.php", "<?php get_header(); while (have_posts()) : the_post(); ?>\n" + pm.strip("\n") + "\n<?php endwhile; get_footer(); ?>\n")
+a = pm.index('<article class="legal">'); b = pm.index('</article>') + len('</article>')
+page_head, page_tail = pm[:a].rstrip(), pm[b:]
+write("page.php", """<?php get_header(); while (have_posts()) : the_post();
+$raw = get_the_content();
+$lay = pe_page_layout($raw);
+$text = pe_prepare_text(apply_filters('the_content', $raw));
+if ($lay['head']) : ?>
+""" + page_head.strip("\n") + """
+  </div>
+<?php endif;
+if ($lay['full']) : ?>
+  <div class="builder-page">
+<?php echo pe_style_text_columns($text['html']); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+  </div>
+<?php else : ?>
+  <div class="container">
+    <article class="legal<?php echo $lay['wide'] ? ' legal--wide' : ''; ?>">
+      <?php $wrap = strpos($text['html'], 'legal__body') === false; if ($wrap) : ?><div class="prose legal__body"><?php endif; ?>
+<?php echo $text['html']; // phpcs:ignore WordPress.Security.EscapeOutput ?>
+      <?php if ($wrap) : ?></div><?php endif; ?>
+    </article>
+  </div>
+<?php endif;
+endwhile; get_footer(); ?>
+""")
 
 # legal bodies -> content/ (page content imported on activation)
 def legal_body(name, out):
@@ -219,7 +243,7 @@ sm = re.sub(r'<h1 class="post-title intro-anim" style="--i:2">.*?</h1>', '<h1 cl
 sm = re.sub(r'<p class="post-intro intro-anim" style="--i:4">.*?</p>', '<?php if (has_excerpt()) : ?><p class="post-intro intro-anim" style="--i:4"><?php echo esc_html(get_the_excerpt()); ?></p><?php endif; ?>', sm)
 # toc + prose
 a = sm.index('<details class="toc-drop" data-reveal>'); b = sm.index('<aside class="post-aside"')
-prose_block = """<?php $art = pe_prepare_article(apply_filters('the_content', get_the_content())); ?>
+prose_block = """<?php $art = pe_prepare_text(apply_filters('the_content', get_the_content())); ?>
           <?php if ($art['toc']) : ?>
           <details class="toc-drop" data-reveal>
             <summary><span>Table of Contents</span><i aria-hidden="true"></i></summary>
@@ -260,10 +284,14 @@ while ($rel->have_posts()) : $rel->the_post(); ?>
           </div>
         </aside>"""
 sm = sm[:a] + aside + sm[b:]
-sm = re.sub(r'<section class="section faq" id="faq">.*?</section>', "<?php get_template_part('template-parts/faq'); ?>", sm, count=1, flags=re.S)
-sm = re.sub(r'<section class="section contact" id="contact">.*?</section>', "<?php get_template_part('template-parts/contact'); ?>", sm, count=1, flags=re.S)
+sm = re.sub(r'<section class="section faq" id="faq">.*?</section>', "<?php echo pe_home_element('pe_faq'); ?>", sm, count=1, flags=re.S)
+sm = re.sub(r'<section class="section contact" id="contact">.*?</section>', "<?php echo pe_home_element('pe_contact'); ?>", sm, count=1, flags=re.S)
 sm = re.sub(r'<section class="section articles-home" id="articles">.*?</section>', "@@ARTICLES@@", sm, count=1, flags=re.S)
-sm = wp_urls(sm).replace("@@ARTICLES@@", wp_urls(articles_section(post, "single")))
+arts = wp_urls(articles_section(post, "single"))
+arts, n1 = re.subn(r'(<h2 class="h-display"[^>]*>).*?</h2>', lambda m: m.group(1) + "<?php echo pe_t(pe_home_attr('pe_articles', 'title')); ?></h2>", arts, count=1)
+arts, n2 = re.subn(r'(<p class="body-text" data-reveal>).*?</p>', lambda m: m.group(1) + "<?php echo pe_t(pe_home_attr('pe_articles', 'text')); ?></p>", arts, count=1)
+assert n1 == n2 == 1
+sm = wp_urls(sm).replace("@@ARTICLES@@", arts)
 write("single.php", "<?php get_header(); while (have_posts()) : the_post(); ?>\n" + sm.strip("\n") + "\n<?php endwhile; get_footer(); ?>\n")
 
 # ---------------------------------------------------------------- 404 / index

@@ -151,3 +151,13 @@ docs/PROJECT_HISTORY.md этот файл
 - Плагин на живой сайт: сервер на PHP 8.1.35, а WPBakery 9.2 требует PHP 8.2 — нужно переключить PHP домена в cPanel (MultiPHP Manager), затем загрузить zip, активировать лицензию, записать в Home `pe_default_home()` (см. install.php).
 - Бэкап до WPBakery: ветка `archive/v3-wp-before-builder`.
 - Старый nulled-архив (wordpress-premium) НЕ использовать.
+
+## Раунд 21 (замечания заказчика: структура как на старом сайте, SEO-плагины, Articles и статья)
+
+- `inc/pages.php`: страницы и статьи всегда открываются в классическом экране с Backend Editor (Gutenberg выключен при активном WPBakery), под ним — блок SEO-плагина.
+- WPBakery включён для `post` через `vc_set_default_editor_post_types` (опция `wpb_js_content_types` в 9.2 НЕ работает).
+- Articles — обычная страница (`page_for_posts = 0`) из элементов `pe_page_head` + `pe_articles_grid`; ID хранится в опции `pe_articles_page`. Страницу «для записей» WPBakery редактировать не умеет.
+- Статья и юридические страницы разложены на строки: `vc_column_text` + `vc_single_image` (конвертер `pe_html_to_rows`), оглавление — элемент `pe_toc` (на статьях автоматически).
+- FAQ и форма под статьёй берут тексты и фото с главной.
+- SEO: при активном Yoast / Rank Math / AIOSEO / SEOPress / TSF тема не выводит title, description, OG, JSON-LD (кроме FAQ и иконок). При первом заходе в админку с Yoast наши title/description копируются в его поля. Проверено на заглушке, не на самом Yoast.
+- Телефон: фото Introduction 376×580, стопка Travel 355×560 (на экране 390 px).

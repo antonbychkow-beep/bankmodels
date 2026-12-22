@@ -41,7 +41,7 @@ add_action('wp_head', function () {
 add_filter('body_class', function ($classes) {
     if (is_front_page()) {
         $classes[] = 'page-home';
-    } elseif (is_home() || is_archive() || is_search()) {
+    } elseif (pe_is_articles() || is_archive() || is_search()) {
         $classes[] = 'page-inner';
         $classes[] = 'page-articles';
     } elseif (is_singular('post')) {
@@ -99,7 +99,7 @@ add_filter('excerpt_length', function () { return 40; });
 function pe_url($path = '') { return esc_url(PE_URI . '/' . ltrim($path, '/')); }
 function pe_img($file) { return pe_url('assets/img/' . $file); }
 function pe_articles_url() {
-    $id = (int) get_option('page_for_posts');
+    $id = pe_articles_page_id();
     return $id ? get_permalink($id) : home_url('/articles/');
 }
 function pe_arrow() {

@@ -1196,3 +1196,17 @@ main, .site-footer, footer { max-width: 100%; overflow-x: clip; }
   .stack__slide[data-pos="2"] { transform: translate(33%, 12%) scale(.8); }
   .stack__slide[data-pos="3"] { transform: translate(40%, 16%) scale(.7); }
 }
+
+/* Round 21 (phones): the two portrait photo blocks are as large as the screen allows.
+   The photo starts at the left edge of the screen; only a narrow strip is left for the gold frame / the next photos. */
+@media (max-width: 767px) {
+  .framed--intro { width: calc(100% + var(--pad) * 2); max-width: none; margin-left: calc(var(--pad) * -1); }
+  .framed--intro .framed__img { width: calc(100% - 14px); aspect-ratio: 376 / 580; margin-bottom: 14px; }
+  .framed--intro .framed__deco { left: -1px; top: 14px; width: calc(100% - 1px); }
+  .stack__stage { width: calc(100% + var(--pad) * 2); margin-left: calc(var(--pad) * -1); aspect-ratio: 390 / 560; }
+  .stack__slide { width: 91%; }
+  .stack__slide[data-pos="1"] { transform: translate(14.5%, 5%) scale(.9); }
+  .stack__slide[data-pos="2"] { transform: translate(28.5%, 10%) scale(.8); }
+  .stack__slide[data-pos="3"] { transform: translate(38%, 15%) scale(.7); }
+  .stack__controls { margin-top: 20px; }
+}

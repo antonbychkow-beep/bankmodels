@@ -68,17 +68,18 @@ function pe_install() {
 
     // Pages
     $home     = pe_make_page('Home', 'home', function_exists('pe_default_home') ? pe_default_home() : '');
-    $articles = pe_make_page('Articles', 'articles', '', '', 'Stories, city guides and client experiences from Prime Encounters, the elite international introductions agency.');
-    $privacy = pe_make_page('Privacy Policy', 'privacy-policy', pe_content('privacy-policy.html'), 'Last updated: July 2026',
+    $articles = pe_make_page('Articles', 'articles', pe_default_articles(), '', 'Stories, city guides and client experiences from Prime Encounters, the elite international introductions agency.');
+    $privacy = pe_make_page('Privacy Policy', 'privacy-policy', pe_html_to_rows(pe_content('privacy-policy.html'), '__return_zero'), 'Last updated: July 2026',
         'How Prime Encounters collects, uses, stores and protects your personal information — GDPR compliant, discreet and transparent.');
-    pe_make_page('Cookie Policy', 'cookie-policy', pe_content('cookie-policy.html'), 'Last updated: July 2026',
+    pe_make_page('Cookie Policy', 'cookie-policy', pe_html_to_rows(pe_content('cookie-policy.html'), '__return_zero'), 'Last updated: July 2026',
         'Cookie Policy of Prime Encounters: what cookies we use, why we use them and how you can manage your preferences.');
-    pe_make_page('Terms of Service', 'terms-of-service', pe_content('terms-of-service.html'), 'Last updated: July 2026',
+    pe_make_page('Terms of Service', 'terms-of-service', pe_html_to_rows(pe_content('terms-of-service.html'), '__return_zero'), 'Last updated: July 2026',
         'Terms of Service of Prime Encounters: booking policy, terms of engagement, payments and confidentiality.');
     update_option('wp_page_for_privacy_policy', $privacy);
     update_option('show_on_front', 'page');
     update_option('page_on_front', $home);
-    update_option('page_for_posts', $articles);
+    update_option('page_for_posts', 0);
+    update_option('pe_articles_page', $articles);
 
     // Articles: the first one is real, the rest are drafts waiting for text
     $list = [
@@ -104,6 +105,11 @@ function pe_install() {
                 : 'Material reward is important, but it is even more important to have the opportunity to gain new advanced knowledge directly.',
         ]);
         if (!$id || is_wp_error($id)) { continue; }
+        if ($real) {
+            wp_update_post(['ID' => $id, 'post_content' => pe_html_to_rows(pe_content('luxury-without-ownership.html'), function ($src, $alt) use ($id) {
+                return pe_sideload(basename($src), $id, $alt);
+            })]);
+        }
         $thumb = pe_sideload($a[2], $id, $a[0]);
         if ($thumb) { set_post_thumbnail($id, $thumb); }
         if ($real) {

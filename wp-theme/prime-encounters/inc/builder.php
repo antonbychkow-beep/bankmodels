@@ -63,19 +63,30 @@ function pe_default_home() {
     return $o;
 }
 
+/** Content of the Articles page. */
+function pe_default_articles() {
+    return '[vc_row][vc_column][pe_page_head text="' . esc_attr('Pictures can only be shared after you complete a verification and present your meeting request. If you are already a client.') . '"][/vc_column][/vc_row]'
+        . '[vc_row][vc_column][pe_articles_grid][/vc_column][/vc_row]';
+}
+
 /** Without the plugin the row/column wrappers just pass their content through. */
 add_filter('the_content', function ($c) {
     if (!shortcode_exists('vc_row')) {
         foreach (['vc_row', 'vc_column', 'vc_row_inner', 'vc_column_inner'] as $t) {
             add_shortcode($t, function ($atts, $content = '') { return do_shortcode($content); });
         }
+        add_shortcode('vc_column_text', function ($atts, $content = '') { return '<div class="wpb_text_column "><div class="wpb_wrapper">' . do_shortcode(shortcode_unautop(wpautop(preg_replace('#^</p>|<p>$#', '', trim($content))))) . '</div></div>'; });
+        add_shortcode('vc_single_image', function ($atts) {
+            $id = (int) ($atts['image'] ?? 0);
+            return $id ? '<div class="wpb_single_image ' . esc_attr($atts['el_class'] ?? '') . '"><figure class="vc_figure">' . wp_get_attachment_image($id, 'full') . '</figure></div>' : '';
+        });
     }
     return $c;
 }, 5);
 
 /** wpautop must not leave stray line breaks between the sections of the home page. */
 add_filter('the_content', function ($c) {
-    if (!is_front_page()) { return $c; }
+    if (strpos($c, 'vc_row') === false) { return $c; }
     $c = preg_replace('#(</div>)\s*<br\s*/?>\s*(<div class="vc_row)#', '$1$2', $c);
     return preg_replace('#<p>\s*</p>#', '', $c);
 }, 20);
@@ -98,16 +109,13 @@ function pe_faq_items() {
 /* ---------------- WPBakery: editing screens ---------------- */
 
 /* The builder is offered on pages and on articles */
-add_action('init', function () {
-    if (!get_option('pe_builder_types_set')) {
-        update_option('wpb_js_content_types', ['page', 'post']);
-        update_option('pe_builder_types_set', 1);
-    }
-}, 20);
+add_action('vc_before_init', function () {
+    if (function_exists('vc_set_default_editor_post_types')) { vc_set_default_editor_post_types(['page', 'post']); }
+});
 
 /* In the visual editor the reveal animations must not hide anything */
 add_action('wp_head', function () {
-    echo '<style>.compose-mode [data-reveal],.compose-mode .intro-anim,.vc_editor [data-reveal],.vc_editor .intro-anim{opacity:1!important;transform:none!important;filter:none!important}</style>' . "\n";
+    echo '<style>.compose-mode [data-reveal],.compose-mode .intro-anim,.vc_editor [data-reveal],.vc_editor .intro-anim{opacity:1!important;transform:none!important;filter:none!important}.compose-mode .cookie,.vc_editor .cookie{display:none!important}</style>' . "\n";
 });
 
 
@@ -229,7 +237,7 @@ function pe_vc_photo($name, $heading, $desc = '') {
 
 function pe_vc_text($name, $heading, $desc = '', $type = 'textfield') {
     $std = pe_sc_defaults($GLOBALS['pe_vc_tag'])[$name] ?? '';
-    $p = ['type' => $type, 'heading' => $heading, 'param_name' => $name, 'std' => $std, 'value' => $std];
+    $p = ['type' => $type, 'heading' => $heading, 'param_name' => $name, 'std' => $std, 'value' => $std, 'admin_label' => true];
     if ($desc) { $p['description'] = $desc; }
     return $p;
 }
@@ -312,6 +320,8 @@ add_action('vc_before_init', function () {
 function pe_drop_builder_assets() {
     if (!is_front_page() || is_customize_preview()) { return; }
     if (function_exists('vc_is_page_editable') && vc_is_page_editable()) { return; }
+    // standard elements or columns were added to the Home page: they need WPBakery's own styles
+    if (preg_match('/\[vc_(?!row\]|column\])/', (string) get_post_field('post_content', get_queried_object_id()))) { return; }
     wp_dequeue_style('js_composer_front');
     wp_dequeue_script('wpb_composer_front_js');
 }

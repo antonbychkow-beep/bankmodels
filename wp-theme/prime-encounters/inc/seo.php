@@ -3,21 +3,57 @@ if (!defined('ABSPATH')) { exit; }
 
 const PE_BRAND = 'Prime Encounters';
 
+/* ---------- SEO plugins ----------
+ * When Yoast SEO (or another SEO plugin) is active, it is in charge of titles, descriptions, social tags,
+ * canonical links and structured data. The theme keeps only what those plugins do not add: icons and the FAQ data. */
+function pe_seo_plugin() {
+    return defined('WPSEO_VERSION') || defined('RANK_MATH_VERSION') || defined('AIOSEO_VERSION') || defined('SEOPRESS_VERSION') || defined('THE_SEO_FRAMEWORK_VERSION');
+}
+/* First run with Yoast: the titles and descriptions already written for the site are copied into its fields */
+add_action('admin_init', function () {
+    if (!defined('WPSEO_VERSION') || get_option('pe_yoast_copied')) { return; }
+    update_option('pe_yoast_copied', 1);
+    $front = (int) get_option('page_on_front');
+    foreach (get_posts(['post_type' => ['page', 'post'], 'post_status' => 'any', 'numberposts' => -1]) as $p) {
+        $t = $p->ID === $front ? pe_setting('home_title') : get_post_meta($p->ID, 'pe_seo_title', true);
+        $d = $p->ID === $front ? pe_setting('home_desc') : get_post_meta($p->ID, 'pe_seo_description', true);
+        if (!$t && $p->ID === pe_articles_page_id()) { $t = 'Articles — ' . PE_BRAND . ' Journal'; }
+        if ($t && !get_post_meta($p->ID, '_yoast_wpseo_title', true)) { update_post_meta($p->ID, '_yoast_wpseo_title', wp_slash($t)); }
+        if ($d && !get_post_meta($p->ID, '_yoast_wpseo_metadesc', true)) { update_post_meta($p->ID, '_yoast_wpseo_metadesc', wp_slash($d)); }
+    }
+});
+/* Yoast caches its data: make sure the copied texts are used straight away */
+foreach (['wpseo_title' => '_yoast_wpseo_title', 'wpseo_metadesc' => '_yoast_wpseo_metadesc'] as $pe_f => $pe_k) {
+    add_filter($pe_f, function ($v) use ($pe_k) {
+        $m = is_singular() ? get_post_meta(get_queried_object_id(), $pe_k, true) : '';
+        return ($m && strpos($m, '%%') === false) ? $m : $v;
+    });
+}
+/* Texts typed in WPBakery's own SEO window win over the theme's fields */
+function pe_wpb_seo($key) {
+    if (!is_singular() || !defined('WPB_VC_VERSION')) { return ''; }
+    $m = json_decode((string) get_post_meta(get_queried_object_id(), '_wpb_post_custom_seo_settings', true), true);
+    return is_array($m) ? trim((string) ($m[$key] ?? '')) : '';
+}
+
 /* ---------- Meta box: SEO fields (pages and posts) + article cover ---------- */
 add_action('add_meta_boxes', function () {
     foreach (['post', 'page'] as $type) {
-        add_meta_box('pe_seo', 'Search engine (SEO)', 'pe_seo_box', $type, 'normal', 'high');
+        if (pe_seo_plugin() && $type === 'page') { continue; }
+        add_meta_box('pe_seo', pe_seo_plugin() ? 'Article cover' : 'Search engine (SEO)', 'pe_seo_box', $type, 'normal', 'high');
     }
 });
 function pe_seo_box($post) {
     wp_nonce_field('pe_seo_save', 'pe_seo_nonce');
     $title = get_post_meta($post->ID, 'pe_seo_title', true);
     $desc  = get_post_meta($post->ID, 'pe_seo_description', true);
+    if (!pe_seo_plugin()) {
     echo '<p><label><strong>Title for search results</strong><br><input type="text" class="large-text" name="pe_seo_title" value="' . esc_attr($title) . '" placeholder="Leave empty to use the page title + ' . esc_attr(PE_BRAND) . '"></label></p>';
     echo '<p><label><strong>Description for search results</strong><br><textarea class="large-text" rows="3" name="pe_seo_description" placeholder="Up to about 160 characters">' . esc_textarea($desc) . '</textarea></label></p>';
+    }
     if ($post->post_type === 'post') {
         $cover = (int) get_post_meta($post->ID, 'pe_cover', true);
-        echo '<hr><p><strong>Square cover image at the top of the article</strong> (optional; the featured image is used if empty)</p>';
+        echo '<p><strong>Square cover image at the top of the article</strong> (optional; the featured image is used if empty)</p>';
         pe_media_field('pe_cover', $cover, '1200 × 1200 px');
     }
 }
@@ -25,16 +61,17 @@ add_action('save_post', function ($post_id) {
     if (!isset($_POST['pe_seo_nonce']) || !wp_verify_nonce($_POST['pe_seo_nonce'], 'pe_seo_save')) { return; }
     if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) { return; }
     if (!current_user_can('edit_post', $post_id)) { return; }
-    update_post_meta($post_id, 'pe_seo_title', sanitize_text_field($_POST['pe_seo_title'] ?? ''));
-    update_post_meta($post_id, 'pe_seo_description', sanitize_textarea_field($_POST['pe_seo_description'] ?? ''));
+    if (isset($_POST['pe_seo_title'])) { update_post_meta($post_id, 'pe_seo_title', sanitize_text_field(wp_unslash($_POST['pe_seo_title']))); }
+    if (isset($_POST['pe_seo_description'])) { update_post_meta($post_id, 'pe_seo_description', sanitize_textarea_field(wp_unslash($_POST['pe_seo_description']))); }
     if (isset($_POST['pe_cover'])) { update_post_meta($post_id, 'pe_cover', absint($_POST['pe_cover'])); }
 });
 
 /* ---------- Titles ---------- */
 add_filter('pre_get_document_title', function ($t) {
+    if (pe_seo_plugin() || pe_wpb_seo('title')) { return $t; }
     if (is_front_page()) { return esc_html(pe_setting('home_title')); }
-    if (is_home()) {
-        $id = (int) get_option('page_for_posts');
+    if (pe_is_articles()) {
+        $id = pe_articles_page_id();
         $custom = $id ? get_post_meta($id, 'pe_seo_title', true) : '';
         return esc_html($custom ?: 'Articles — ' . PE_BRAND . ' Journal');
     }
@@ -51,16 +88,16 @@ add_filter('pre_get_document_title', function ($t) {
 
 function pe_description() {
     if (is_front_page()) { return pe_setting('home_desc'); }
-    if (is_home()) {
-        $id = (int) get_option('page_for_posts');
+    if (pe_is_articles()) {
+        $id = pe_articles_page_id();
         $d = $id ? get_post_meta($id, 'pe_seo_description', true) : '';
         return $d ?: 'Stories, city guides and client experiences from Prime Encounters, the elite international introductions agency.';
     }
     if (is_singular()) {
         $d = get_post_meta(get_the_ID(), 'pe_seo_description', true);
         if ($d) { return $d; }
-        $e = get_the_excerpt();
-        return wp_trim_words(wp_strip_all_tags($e ?: get_the_content()), 28, '…');
+        $e = has_excerpt() ? get_the_excerpt() : preg_replace('/\[\/?[a-z_]+[^\]]*\]/', ' ', get_the_content());
+        return wp_trim_words(wp_strip_all_tags($e), 28, '…');
     }
     return '';
 }
@@ -92,12 +129,18 @@ add_action('wp_head', function () {
     echo '<link rel="manifest" href="' . esc_url($icons . 'site.webmanifest') . '">' . "\n";
 
     if (is_404() || is_search()) { return; }
+    if (pe_seo_plugin()) {
+        if (is_front_page() || is_singular('post')) {
+            echo '<script type="application/ld+json">' . wp_json_encode(pe_faq_node(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . '</script>' . "\n";
+        }
+        return;
+    }
     $title = html_entity_decode(wp_get_document_title(), ENT_QUOTES, 'UTF-8');
     $desc  = pe_description();
     $img   = pe_og_image();
     $url   = pe_canonical();
 
-    if ($desc) { echo '<meta name="description" content="' . esc_attr($desc) . '">' . "\n"; }
+    if ($desc && !pe_wpb_seo('description')) { echo '<meta name="description" content="' . esc_attr($desc) . '">' . "\n"; }
     if ($url && !is_singular()) { echo '<link rel="canonical" href="' . esc_url($url) . '">' . "\n"; }
     echo '<meta property="og:type" content="' . (is_singular('post') ? 'article' : 'website') . '">' . "\n";
     echo '<meta property="og:site_name" content="' . esc_attr(PE_BRAND) . '">' . "\n";
@@ -156,7 +199,7 @@ function pe_jsonld() {
         $out[] = ['@context' => 'https://schema.org'] + pe_org_node();
         $out[] = ['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => PE_BRAND, 'url' => home_url('/'), 'inLanguage' => 'en-GB'];
         $out[] = pe_faq_node();
-    } elseif (is_home()) {
+    } elseif (pe_is_articles()) {
         $out[] = ['@context' => 'https://schema.org', '@type' => 'CollectionPage', 'name' => 'Articles', 'url' => pe_articles_url()];
         $out[] = pe_breadcrumb([['Home Page', home_url('/')], ['Articles', pe_articles_url()]]);
     } elseif (is_singular('post')) {

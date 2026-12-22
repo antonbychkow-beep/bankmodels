@@ -14,11 +14,40 @@
 .page-home .vc_row, .page-home .wpb_row { margin-left: 0; margin-right: 0; margin-bottom: 0; }
 .page-home .vc_column_container > .vc_column-inner { padding-left: 0; padding-right: 0; }
 .page-home .wpb_wrapper, .page-home .wpb_content_element { margin-bottom: 0; }
-.page-home .vc_row.vc_row-fluid > .wpb_column { float: none; width: 100%; }
-/* rows used inside articles and legal pages */
-.prose .wpb_content_element, .legal .wpb_content_element { margin-bottom: 0; }
-.prose .vc_row, .legal .vc_row { margin-bottom: 0; }
-.prose .wpb_single_image img, .legal .wpb_single_image img { max-width: 100%; height: auto; }
+.page-home .vc_row.vc_row-fluid > .wpb_column.vc_col-sm-12 { float: none; width: 100%; }
+/* articles and text pages made of rows: same rhythm as before, whatever the wrappers */
+.prose .wpb_content_element, .prose .vc_row, .builder-page .vc_row, .builder-page .wpb_content_element { margin-bottom: 0; }
+.prose .wpb_text_column > .wpb_wrapper > *, .prose.wpb_text_column > .wpb_wrapper > * { margin-top: 26px; margin-bottom: 0; }
+.prose .wpb_text_column > .wpb_wrapper > h2, .prose.wpb_text_column > .wpb_wrapper > h2 { margin-top: 64px; }
+.prose .wpb_text_column > .wpb_wrapper > h2 + p, .prose.wpb_text_column > .wpb_wrapper > h2 + p { margin-top: 30px; }
+@media (max-width: 767px) { .prose .wpb_text_column > .wpb_wrapper > h2, .prose.wpb_text_column > .wpb_wrapper > h2 { margin-top: 52px; } }
+.legal__body .wpb_text_column > .wpb_wrapper > h2 { margin-top: 56px; }
+.legal__body .vc_row:has(.toc-drop) + .vc_row .wpb_text_column > .wpb_wrapper > p:first-child { margin-top: 0; }
+.prose h3 { font-family: var(--serif); font-weight: 600; font-size: 24px; line-height: 1.25; color: var(--gold-dark); }
+.prose ol { padding: 0 0 0 24px; display: flex; flex-direction: column; gap: 6px; }
+.prose ol:not(.toc) li { padding-left: 6px; }
+.prose ul:not([class]) li::before, .prose ul[class="is-in"] li::before { content: ""; position: absolute; left: 4px; top: calc(var(--lh-body) / 2 - 3px); width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+.prose .wpb_text_column a:not([class]), .prose.wpb_text_column a:not([class]) { color: var(--gold); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.prose blockquote:not(.post-quote) { margin-left: 0; padding: 4px 0 4px 26px; border-left: 1px solid var(--gold); font-family: var(--serif); font-size: 32px; line-height: 1.3; color: var(--gold); }
+.builder-page .prose.wpb_text_column:first-child > .wpb_wrapper > :first-child, .legal--wide .wpb_text_column:first-child > .wpb_wrapper > :first-child { margin-top: 0; }
+/* photos: "Single Image" looks like the photos of the original article */
+.prose .wpb_single_image { margin-top: 48px; margin-bottom: 0; }
+.prose blockquote p { margin: 0; font: inherit; line-height: inherit; color: inherit; }
+.prose .wpb_single_image .vc_figure, .prose .wpb_single_image .vc_single_image-wrapper { display: block; position: relative; width: 100%; overflow: hidden; }
+.prose .wpb_single_image .vc_figure { overflow: visible; }
+.prose .wpb_single_image .vc_single_image-wrapper { background: var(--paper); box-shadow: 0 10px 22px rgba(33, 31, 27, .16); }
+.prose .wpb_single_image img { display: block; width: 100%; max-width: 100%; height: auto; transition: transform 1.6s var(--ease); }
+@media (hover: hover) { .prose .wpb_single_image:hover img { transform: scale(1.04); } }
+.prose .pe-video .vc_figure::before { content: ""; position: absolute; z-index: 1; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; border: 1px solid #fff; pointer-events: none; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  background: rgba(255, 255, 255, .15) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10.26 12.54'%3E%3Cpath d='M.57.57l9.12 5.7-9.12 5.7z' fill='none' stroke='%23fff' stroke-width='.7' stroke-linejoin='round'/%3E%3C/svg%3E") 55% 50% / 16px 20px no-repeat; }
+/* text pages with columns are wider than plain text */
+.legal--wide { max-width: none; }
+/* designed sections run edge to edge; standard elements between them keep the page margins */
+.builder-page .vc_row, .page-home main .vc_row { margin-left: 0; margin-right: 0; }
+.builder-page .vc_column_container > .vc_column-inner { padding-left: 0; padding-right: 0; padding-top: 0; }
+.builder-page .vc_row:not(.vc_inner):not(:has(.section, .hero, .pe-full)), .page-home main .vc_row:not(.vc_inner):not(:has(.section, .hero, .pe-full)) { max-width: calc(var(--maxw) + var(--pad) * 2); margin: 0 auto; padding: 24px var(--pad); }
+.builder-page .vc_row:not(:has(.section, .hero, .pe-full)) > .vc_column_container + .vc_column_container { padding-left: 24px; }
+@media (max-width: 767px) { .builder-page .vc_row:not(:has(.section, .hero, .pe-full)) > .vc_column_container + .vc_column_container { padding-left: 0; padding-top: 24px; } }
 /* the hero is wrapped by WPBakery now, so ".hero + .section" no longer matches */
 .page-home #introduction { padding-top: var(--gap); }
 

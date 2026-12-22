@@ -14,7 +14,7 @@
             <?php if (has_excerpt()) : ?><p class="post-intro intro-anim" style="--i:4"><?php echo esc_html(get_the_excerpt()); ?></p><?php endif; ?>
           </header>
 
-          <?php $art = pe_prepare_article(apply_filters('the_content', get_the_content())); ?>
+          <?php $art = pe_prepare_text(apply_filters('the_content', get_the_content())); ?>
           <?php if ($art['toc']) : ?>
           <details class="toc-drop" data-reveal>
             <summary><span>Table of Contents</span><i aria-hidden="true"></i></summary>
@@ -54,10 +54,10 @@ while ($rel->have_posts()) : $rel->the_post(); ?>
     </div>
   </article>
 
-<?php get_template_part('template-parts/faq'); ?>
+<?php echo pe_home_element('pe_faq'); ?>
 
 
-<?php get_template_part('template-parts/contact'); ?>
+<?php echo pe_home_element('pe_contact'); ?>
 
 
   <div class="container life-wrap">
@@ -67,8 +67,8 @@ while ($rel->have_posts()) : $rel->the_post(); ?>
   <section class="section articles-home" id="articles">
     <div class="container">
       <header class="sec-head sec-head--center">
-        <h2 class="h-display" data-reveal>Articles</h2>
-        <p class="body-text" data-reveal>Pictures can only be&nbsp;shared after you&nbsp;complete a&nbsp;verification and&nbsp;present your&nbsp;meeting request. If&nbsp;you&nbsp;are&nbsp;already a&nbsp;client.</p>
+        <h2 class="h-display" data-reveal><?php echo pe_t(pe_home_attr('pe_articles', 'title')); ?></h2>
+        <p class="body-text" data-reveal><?php echo pe_t(pe_home_attr('pe_articles', 'text')); ?></p>
       </header>
     </div>
     <div class="carousel" data-carousel>
