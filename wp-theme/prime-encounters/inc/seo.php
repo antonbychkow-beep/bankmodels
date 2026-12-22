@@ -224,6 +224,18 @@ function pe_jsonld() {
     return $out;
 }
 
+/* ---------- Yoast: articles are signed by the agency, never by the WordPress account (its name is the login) ---------- */
+add_filter('wpseo_schema_needs_author', '__return_false');
+add_filter('wpseo_schema_article', function ($data) {
+    $data['author'] = ['@type' => 'Organization', '@id' => home_url('/#organization'), 'name' => PE_BRAND];
+    return $data;
+});
+add_filter('wpseo_meta_author', function () { return PE_BRAND; });
+add_filter('wpseo_enhanced_slack_data', function ($data) {
+    unset($data[__('Written by', 'wordpress-seo')]);
+    return $data;
+});
+
 /* ---------- robots + sitemap ---------- */
 add_filter('wp_sitemaps_add_provider', function ($provider, $name) {
     return in_array($name, ['users', 'taxonomies'], true) ? false : $provider; // no author or category pages in the sitemap
