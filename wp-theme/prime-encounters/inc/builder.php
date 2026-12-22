@@ -99,6 +99,12 @@ function pe_faq_items() {
     $rows = pe_sc_items_default('pe_faq');
     $front = (int) get_option('page_on_front');
     $post = $front ? get_post($front) : null;
+    if (is_singular() && !is_front_page()) {   // questions of this page or article; an article without closing blocks shows those of Home
+        $own = get_post(get_queried_object_id());
+        $has = $own && has_shortcode($own->post_content, 'pe_faq');
+        if ($has) { $post = $own; }
+        elseif (!is_singular('post') || ($own && preg_match('/\[pe_(contact|articles)[\s\]]/', $own->post_content))) { return $cache = []; }
+    }
     if ($post && preg_match('/' . get_shortcode_regex(['pe_faq']) . '/s', $post->post_content, $m)) {
         $atts = shortcode_parse_atts($m[3]);
         $rows = pe_items(is_array($atts) ? ($atts['items'] ?? '') : '', $rows);

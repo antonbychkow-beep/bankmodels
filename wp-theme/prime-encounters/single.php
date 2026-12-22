@@ -14,7 +14,7 @@
             <?php if (has_excerpt()) : ?><p class="post-intro intro-anim" style="--i:4"><?php echo esc_html(get_the_excerpt()); ?></p><?php endif; ?>
           </header>
 
-          <?php $art = pe_prepare_text(apply_filters('the_content', get_the_content())); ?>
+          <?php $parts = pe_article_parts(get_the_content()); $art = pe_prepare_text(apply_filters('the_content', $parts['text'])); ?>
           <?php if ($art['toc']) : ?>
           <details class="toc-drop" data-reveal>
             <summary><span>Table of Contents</span><i aria-hidden="true"></i></summary>
@@ -54,17 +54,13 @@ while ($rel->have_posts()) : $rel->the_post(); ?>
     </div>
   </article>
 
-<?php echo pe_home_element('pe_faq'); ?>
-
-
-<?php echo pe_home_element('pe_contact'); ?>
-
-
+<?php foreach ($parts['after'] as $pe_b) :
+  if ($pe_b[0] !== 'pe_articles') { echo $pe_b[1] === '' ? pe_home_element($pe_b[0]) : do_shortcode($pe_b[1]); continue; } ?>
   <section class="section articles-home" id="articles">
     <div class="container">
       <header class="sec-head sec-head--center">
-        <h2 class="h-display" data-reveal><?php echo pe_t(pe_home_attr('pe_articles', 'title')); ?></h2>
-        <p class="body-text" data-reveal><?php echo pe_t(pe_home_attr('pe_articles', 'text')); ?></p>
+        <h2 class="h-display" data-reveal><?php echo pe_t(pe_block_attr($pe_b, 'title')); ?></h2>
+        <p class="body-text" data-reveal><?php echo pe_t(pe_block_attr($pe_b, 'text')); ?></p>
       </header>
     </div>
     <div class="carousel" data-carousel>
@@ -90,4 +86,11 @@ while ($cards->have_posts()) : $cards->the_post(); ?>
 </div>
     </div>
   </section>
+<?php endforeach; ?>
+
+
+
+
+
+  
 <?php endwhile; get_footer(); ?>

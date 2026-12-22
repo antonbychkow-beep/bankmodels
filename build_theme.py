@@ -244,7 +244,7 @@ sm = re.sub(r'<h1 class="post-title intro-anim" style="--i:2">.*?</h1>', '<h1 cl
 sm = re.sub(r'<p class="post-intro intro-anim" style="--i:4">.*?</p>', '<?php if (has_excerpt()) : ?><p class="post-intro intro-anim" style="--i:4"><?php echo esc_html(get_the_excerpt()); ?></p><?php endif; ?>', sm)
 # toc + prose
 a = sm.index('<details class="toc-drop" data-reveal>'); b = sm.index('<aside class="post-aside"')
-prose_block = """<?php $art = pe_prepare_text(apply_filters('the_content', get_the_content())); ?>
+prose_block = """<?php $parts = pe_article_parts(get_the_content()); $art = pe_prepare_text(apply_filters('the_content', $parts['text'])); ?>
           <?php if ($art['toc']) : ?>
           <details class="toc-drop" data-reveal>
             <summary><span>Table of Contents</span><i aria-hidden="true"></i></summary>
@@ -285,14 +285,14 @@ while ($rel->have_posts()) : $rel->the_post(); ?>
           </div>
         </aside>"""
 sm = sm[:a] + aside + sm[b:]
-sm = re.sub(r'<section class="section faq" id="faq">.*?</section>', "<?php echo pe_home_element('pe_faq'); ?>", sm, count=1, flags=re.S)
-sm = re.sub(r'<section class="section contact" id="contact">.*?</section>', "<?php echo pe_home_element('pe_contact'); ?>", sm, count=1, flags=re.S)
-sm = re.sub(r'<section class="section articles-home" id="articles">.*?</section>', "@@ARTICLES@@", sm, count=1, flags=re.S)
+sm = re.sub(r'<section class="section faq" id="faq">.*?</section>', "@@BLOCKS@@", sm, count=1, flags=re.S)
+sm = re.sub(r'<section class="section contact" id="contact">.*?</section>', "", sm, count=1, flags=re.S)
+sm = re.sub(r'<section class="section articles-home" id="articles">.*?</section>', "", sm, count=1, flags=re.S)
 arts = wp_urls(articles_section(post, "single"))
-arts, n1 = re.subn(r'(<h2 class="h-display"[^>]*>).*?</h2>', lambda m: m.group(1) + "<?php echo pe_t(pe_home_attr('pe_articles', 'title')); ?></h2>", arts, count=1)
-arts, n2 = re.subn(r'(<p class="body-text" data-reveal>).*?</p>', lambda m: m.group(1) + "<?php echo pe_t(pe_home_attr('pe_articles', 'text')); ?></p>", arts, count=1)
+arts, n1 = re.subn(r'(<h2 class="h-display"[^>]*>).*?</h2>', lambda m: m.group(1) + "<?php echo pe_t(pe_block_attr($pe_b, 'title')); ?></h2>", arts, count=1)
+arts, n2 = re.subn(r'(<p class="body-text" data-reveal>).*?</p>', lambda m: m.group(1) + "<?php echo pe_t(pe_block_attr($pe_b, 'text')); ?></p>", arts, count=1)
 assert n1 == n2 == 1
-sm = wp_urls(sm).replace("@@ARTICLES@@", arts)
+sm = wp_urls(sm).replace("@@BLOCKS@@", "<?php foreach ($parts['after'] as $pe_b) :\n  if ($pe_b[0] !== 'pe_articles') { echo $pe_b[1] === '' ? pe_home_element($pe_b[0]) : do_shortcode($pe_b[1]); continue; } ?>\n  " + arts + "\n<?php endforeach; ?>")
 write("single.php", "<?php get_header(); while (have_posts()) : the_post(); ?>\n" + sm.strip("\n") + "\n<?php endwhile; get_footer(); ?>\n")
 
 # ---------------------------------------------------------------- 404 / index

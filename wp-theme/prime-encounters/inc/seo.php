@@ -130,7 +130,7 @@ add_action('wp_head', function () {
 
     if (is_404() || is_search()) { return; }
     if (pe_seo_plugin()) {
-        if (is_front_page() || is_singular('post')) {
+        if ((is_front_page() || is_singular()) && pe_faq_items()) {
             echo '<script type="application/ld+json">' . wp_json_encode(pe_faq_node(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . '</script>' . "\n";
         }
         return;
@@ -216,7 +216,7 @@ function pe_jsonld() {
             'mainEntityOfPage' => get_permalink(),
         ];
         $out[] = pe_breadcrumb([['Home Page', home_url('/')], [get_the_title(), get_permalink()]]);
-        $out[] = pe_faq_node();
+        if (pe_faq_items()) { $out[] = pe_faq_node(); }
     } elseif (is_page()) {
         $out[] = ['@context' => 'https://schema.org', '@type' => 'WebPage', 'name' => get_the_title(), 'url' => get_permalink()];
         $out[] = pe_breadcrumb([['Home Page', home_url('/')], [get_the_title(), get_permalink()]]);

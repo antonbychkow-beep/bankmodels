@@ -61,3 +61,26 @@
 .brandmark__title { display: block; font-family: var(--serif); font-weight: 600; font-size: 46px; line-height: 1.08; text-align: center; color: var(--gold-light); text-shadow: 0 2px 22px rgba(0, 0, 0, .45); }
 @media (min-width: 768px) { .brandmark__title { font-size: 68px; } }
 @media (min-width: 1100px) { .brandmark__title { font-size: 84px; } .travel .split--reverse .split__media { order: 2; } }
+
+/* lists: only what is marked bold is bold (short lists of the original article keep their look) */
+.prose ul:not(.arrows, .dots) > li, .prose ol > li { font-weight: 400; }
+.prose li strong, .prose li b { font-weight: 600; }
+/* small headings inside a text */
+.prose h4, .prose h5, .prose h6 { margin: 26px 0 0; font-family: var(--sans); font-weight: 600; font-size: var(--fs-body); line-height: var(--lh-body); color: inherit; }
+.prose .wpb_text_column > .wpb_wrapper > :is(h4, h5, h6) + :is(p, ul, ol) { margin-top: 8px; }
+.prose li > :is(h4, h5, h6, p) { margin: 0; }
+/* video */
+.wpb_video_widget { margin-top: 48px; }
+/* rhythm of ready-made text and photo blocks */
+.legal--wide .vc_row:not(.vc_inner) + .vc_row:not(.vc_inner) { margin-top: 48px; }
+.legal--wide .vc_column_container .wpb_wrapper > :first-child { margin-top: 0; }
+.builder-page .prose .wpb_single_image:first-child, .builder-page .wpb_wrapper > .wpb_single_image:first-child { margin-top: 0; }
+@media (min-width: 768px) {
+  .legal--wide .vc_row > .vc_col-sm-6:first-child, .builder-page .vc_row:not(:has(.section, .hero)) > .vc_col-sm-6:first-child { padding-right: 24px; }
+  .legal--wide .vc_row > .vc_col-sm-6 + .vc_col-sm-6 { padding-left: 24px; }
+}
+@media (max-width: 767px) { .legal--wide .vc_column_container + .vc_column_container { margin-top: 24px; } }
+/* a photo that has not been chosen yet is not shown to visitors */
+body:not(.logged-in) .wpb_single_image:has(.vc_img-placeholder) { display: none; }
+.legal--wide { padding-top: 40px; }
+.builder-page .vc_row:has(.list-hero) + .vc_row:not(:has(.section, .hero)) { padding-top: 48px; }
