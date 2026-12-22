@@ -45,7 +45,7 @@ function pe_img_src($id, $file) {
     return PE_URI . '/assets/img/' . $file;
 }
 function pe_img_srcset($id, $name, $sizes) {
-    static $w = ['intro' => 900, 'contact' => 1024, 'faq' => 880];
+    static $w = ['intro' => 900, 'contact' => 1024, 'faq' => 880, 'travel1' => 825, 'travel2' => 733, 'travel3' => 733, 'port1' => 900, 'port2' => 900, 'port3' => 900];
     $id = (int) $id;
     if ($id && ($set = wp_get_attachment_image_srcset($id, 'large'))) {
         return 'srcset="' . esc_attr($set) . '" sizes="' . esc_attr($sizes) . '"';
@@ -110,6 +110,123 @@ add_action('wp_head', function () {
     echo '<style>.compose-mode [data-reveal],.compose-mode .intro-anim,.vc_editor [data-reveal],.vc_editor .intro-anim{opacity:1!important;transform:none!important;filter:none!important}</style>' . "\n";
 });
 
+
+/** "param_group" of photos: wide photo, optional phone photo, description. */
+function pe_vc_photos($name, $heading, $label, $desc) {
+    return [
+        'type' => 'param_group', 'heading' => $heading, 'param_name' => $name, 'group' => 'Photos', 'description' => $desc,
+        'params' => [
+            ['type' => 'attach_image', 'heading' => $label . ': photo for computers and tablets', 'param_name' => 'desktop'],
+            ['type' => 'attach_image', 'heading' => $label . ': photo for phones (optional)', 'param_name' => 'mobile'],
+            ['type' => 'textfield', 'heading' => $label . ': photo description (alt text)', 'param_name' => 'alt'],
+        ],
+    ];
+}
+
+/** Rows of a photo group: [['desktop' => id, 'mobile' => id, 'alt' => text], ...] (only rows that have a photo). */
+function pe_photo_rows($raw) {
+    $rows = [];
+    if (is_string($raw) && $raw !== '') {
+        $j = json_decode(rawurldecode($raw), true);
+        foreach ((array) $j as $r) {
+            if (!is_array($r)) { continue; }
+            $d = (int) ($r['desktop'] ?? 0); $m = (int) ($r['mobile'] ?? 0);
+            if (!$d && !$m) { continue; }
+            $rows[] = ['desktop' => $d ?: $m, 'mobile' => $m ?: $d, 'alt' => trim((string) ($r['alt'] ?? ''))];
+        }
+    }
+    return $rows;
+}
+
+function pe_hero_slides($a) {
+    $rows = pe_photo_rows($a['slides'] ?? '');
+    $out = [];
+    if ($rows) {
+        foreach ($rows as $r) {
+            $du = wp_get_attachment_image_url($r['desktop'], 'full');
+            if (!$du) { continue; }
+            $meta = wp_get_attachment_metadata($r['desktop']);
+            $out[] = ['src' => $du, 'set' => wp_get_attachment_image_srcset($r['desktop'], 'full') ?: $du,
+                'm' => wp_get_attachment_image_url($r['mobile'], 'full') ?: $du, 'alt' => $r['alt'],
+                'w' => (int) ($meta['width'] ?? 1920), 'h' => (int) ($meta['height'] ?? 1080)];
+        }
+        if ($out) { return $out; }
+    }
+    $saved = pe_setting('hero');
+    foreach (pe_default_hero() as $i => $d) {
+        $h = is_array($saved) && isset($saved[$i]) ? $saved[$i] : [];
+        $n = $i + 1;
+        $di = (int) ($h['desktop'] ?? 0); $mi = (int) ($h['mobile'] ?? 0);
+        $alt = !empty($h['alt']) ? $h['alt'] : $d['alt'];
+        if ($di && ($u = wp_get_attachment_image_url($di, 'full'))) {
+            $meta = wp_get_attachment_metadata($di);
+            $s = ['src' => $u, 'set' => wp_get_attachment_image_srcset($di, 'full') ?: $u, 'w' => (int) ($meta['width'] ?? $d['w']), 'h' => (int) ($meta['height'] ?? $d['h'])];
+        } else {
+            $src = PE_URI . "/assets/img/{$d['desktop']}.webp";
+            $s = ['src' => $src, 'set' => PE_URI . "/assets/img/{$d['desktop']}-1280.webp 1280w, " . $src . " {$d['w']}w", 'w' => $d['w'], 'h' => $d['h']];
+        }
+        $s['m'] = ($mi && wp_get_attachment_image_url($mi, 'full')) ? wp_get_attachment_image_url($mi, 'full') : PE_URI . "/assets/img/hero-{$n}-m.webp";
+        $s['alt'] = $alt;
+        $out[] = $s;
+    }
+    return $out;
+}
+function pe_hero_count($a) { return count(pe_hero_slides($a)); }
+function pe_hero_html($a) {
+    $o = '';
+    foreach (pe_hero_slides($a) as $i => $s) {
+        $first = ($i === 0); $ss = $first ? 'srcset' : 'data-srcset'; $sr = $first ? 'src' : 'data-src';
+        $o .= '<div class="hero__slide' . ($first ? ' is-active' : '') . '"><picture>'
+            . '<source media="(max-width: 767px) and (orientation: portrait)" ' . $ss . '="' . esc_url($s['m']) . '">'
+            . '<source ' . $ss . '="' . esc_attr($s['set']) . '" sizes="100vw">'
+            . '<img ' . $sr . '="' . esc_url($s['src']) . '" alt="' . esc_attr($s['alt']) . '" width="' . (int) $s['w'] . '" height="' . (int) $s['h'] . '"'
+            . ($first ? ' fetchpriority="high"' : '') . ' loading="eager" decoding="async"></picture></div>' . "\n";
+    }
+    return $o;
+}
+
+function pe_stack_slides($a) {
+    $sizes = '(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px';
+    $out = [];
+    foreach (pe_photo_rows($a['photos'] ?? '') as $r) {
+        $u = wp_get_attachment_image_url($r['desktop'], 'large');
+        if (!$u) { continue; }
+        $out[] = ['src' => $u, 'set' => wp_get_attachment_image_srcset($r['desktop'], 'large'),
+            'm' => $r['mobile'] !== $r['desktop'] ? wp_get_attachment_image_url($r['mobile'], 'large') : '', 'alt' => $r['alt'], 'w' => 800, 'h' => 1100, 'sizes' => $sizes];
+    }
+    if ($out) { return $out; }
+    foreach ([['travel1', 825, 1100, 'Travel companion on a terrace'], ['travel2', 733, 1100, 'Evening in a luxury hotel'], ['travel3', 733, 1100, 'Seaside dinner'], ['port1', 900, 900, 'Elegant portrait']] as $d) {
+        $b = PE_URI . '/assets/img/' . $d[0];
+        $out[] = ['src' => $b . '.webp', 'set' => $b . '-600.webp 600w, ' . $b . '.webp ' . $d[1] . 'w', 'm' => '', 'alt' => $d[3], 'w' => $d[1], 'h' => $d[2], 'sizes' => $sizes];
+    }
+    return $out;
+}
+function pe_stack_count($a) { return count(pe_stack_slides($a)); }
+function pe_stack_html($a) {
+    $o = '';
+    foreach (pe_stack_slides($a) as $s) {
+        $o .= '<figure class="stack__slide"><picture>'
+            . ($s['m'] ? '<source media="(max-width: 767px)" srcset="' . esc_url($s['m']) . '">' : '')
+            . '<img src="' . esc_url($s['src']) . '" alt="' . esc_attr($s['alt']) . '" loading="lazy" width="' . (int) $s['w'] . '" height="' . (int) $s['h'] . '"'
+            . ($s['set'] ? ' srcset="' . esc_attr($s['set']) . '" sizes="' . esc_attr($s['sizes']) . '"' : '') . ' decoding="async"></picture></figure>' . "\n";
+    }
+    return $o;
+}
+
+/** Photo attributes that have no default text (all empty = theme photos). */
+function pe_sc_extra($tag) {
+    $x = [
+        'pe_hero' => ['slides' => ''],
+        'pe_travel' => ['photos' => ''],
+        'pe_portfolios' => ['c1' => '', 'c2' => '', 'c3' => ''],
+    ];
+    return $x[$tag] ?? [];
+}
+function pe_vc_photo($name, $heading, $desc = '') {
+    return ['type' => 'attach_image', 'heading' => $heading, 'param_name' => $name, 'group' => 'Photos',
+        'description' => $desc ?: 'Leave empty to keep the current photo.'];
+}
+
 function pe_vc_text($name, $heading, $desc = '', $type = 'textfield') {
     $std = pe_sc_defaults($GLOBALS['pe_vc_tag'])[$name] ?? '';
     $p = ['type' => $type, 'heading' => $heading, 'param_name' => $name, 'std' => $std, 'value' => $std];
@@ -139,8 +256,8 @@ add_action('vc_before_init', function () {
 
     $GLOBALS['pe_vc_tag'] = 'pe_hero';
     $defs[] = ['name' => 'Hero (first screen)', 'base' => 'pe_hero', 'icon' => 'icon-wpb-images-stack',
-        'description' => 'Tagline under the logo. The slider photos are in Settings → Prime Encounters.',
-        'params' => [pe_vc_text('tagline', 'Tagline')]];
+        'description' => 'Tagline under the logo and the three slider photos.',
+        'params' => [pe_vc_text('tagline', 'Tagline'), pe_vc_photos('slides', 'Slider photos', 'Slide', 'Add, remove and reorder the slides. Each slide has a wide photo for computers and an optional tall photo for phones. If the list is empty the current photos are used.')]];
 
     $GLOBALS['pe_vc_tag'] = 'pe_intro';
     $defs[] = ['name' => 'Introduction', 'base' => 'pe_intro', 'icon' => 'icon-wpb-layer-shape-text',
@@ -153,14 +270,16 @@ add_action('vc_before_init', function () {
     $defs[] = ['name' => 'Elite Travel', 'base' => 'pe_travel', 'icon' => 'icon-wpb-layer-shape-text',
         'description' => 'Photo stack, lead text and accordion.',
         'params' => [pe_vc_text('eyebrow', 'Small heading'), pe_vc_text('title', 'Heading', $br), pe_vc_text('lead', 'Lead sentence', '', 'textarea'),
-            pe_vc_group('pe_travel', 'Accordion', 'Item title', 'Item text'), pe_vc_text('button', 'Button label')]];
+            pe_vc_group('pe_travel', 'Accordion', 'Item title', 'Item text'), pe_vc_text('button', 'Button label'),
+            pe_vc_photos('photos', 'Photo stack', 'Photo', 'Add, remove and reorder the photos. Each one can have a separate photo for phones. If the list is empty the current photos are used.')]];
 
     $GLOBALS['pe_vc_tag'] = 'pe_portfolios';
     $defs[] = ['name' => 'Portfolios', 'base' => 'pe_portfolios', 'icon' => 'icon-wpb-images-carousel',
         'description' => 'Text block with the collage of private portfolios.', 'has_content' => true,
         'params' => [pe_vc_text('eyebrow', 'Small heading'), pe_vc_text('title', 'Heading'),
             ['type' => 'textarea_html', 'heading' => 'Text', 'param_name' => 'content', 'value' => pe_sc_content_default('pe_portfolios')],
-            pe_vc_text('private', 'Label on the private photos'), pe_vc_text('note', 'Note under the collage'), pe_vc_text('button', 'Button label')]];
+            pe_vc_text('private', 'Label on the private photos'), pe_vc_text('note', 'Note under the collage'), pe_vc_text('button', 'Button label'),
+            pe_vc_photo('c1', 'Large photo'), pe_vc_photo('c2', 'Private photo (left)'), pe_vc_photo('c3', 'Private photo (right)')]];
 
     $GLOBALS['pe_vc_tag'] = 'pe_contact';
     $defs[] = ['name' => 'Contact form', 'base' => 'pe_contact', 'icon' => 'icon-wpb-contact-form-7',

@@ -3,37 +3,17 @@
 if (!defined('ABSPATH')) { exit; }
 
 function pe_sc_pe_hero($atts = [], $content = '') {
-    $a = shortcode_atts(pe_sc_defaults('pe_hero'), $atts, 'pe_hero');
+    $a = shortcode_atts(pe_sc_defaults('pe_hero') + pe_sc_extra('pe_hero'), $atts, 'pe_hero');
     ob_start(); ?>
 <section class="hero" id="top">
     <div class="hero__media" data-hero-slider>
-<?php
-$slides = pe_default_hero();
-$saved = pe_setting('hero');
-foreach ($slides as $i => $d) :
-    $h = is_array($saved) && isset($saved[$i]) ? $saved[$i] : [];
-    $desk_id = (int) ($h['desktop'] ?? 0); $mob_id = (int) ($h['mobile'] ?? 0);
-    $alt = !empty($h['alt']) ? $h['alt'] : $d['alt'];
-    $n = $i + 1;
-    if ($desk_id && ($du = wp_get_attachment_image_url($desk_id, 'full'))) {
-        $desk_src = $du; $desk_set = wp_get_attachment_image_srcset($desk_id, 'full') ?: $du;
-        $meta = wp_get_attachment_metadata($desk_id); $w = (int) ($meta['width'] ?? $d['w']); $hh = (int) ($meta['height'] ?? $d['h']);
-    } else {
-        $desk_src = PE_URI . "/assets/img/{$d['desktop']}.webp";
-        $desk_set = PE_URI . "/assets/img/{$d['desktop']}-1280.webp 1280w, " . $desk_src . " {$d['w']}w";
-        $w = $d['w']; $hh = $d['h'];
-    }
-    $mob_src = ($mob_id && wp_get_attachment_image_url($mob_id, 'full')) ? wp_get_attachment_image_url($mob_id, 'full') : PE_URI . "/assets/img/hero-{$n}-m.webp";
-    $first = ($i === 0);
-?>
-      <div class="hero__slide<?php echo $first ? ' is-active' : ''; ?>"><picture><source media="(max-width: 767px) and (orientation: portrait)" <?php echo $first ? 'srcset' : 'data-srcset'; ?>="<?php echo esc_url($mob_src); ?>"><source <?php echo $first ? 'srcset' : 'data-srcset'; ?>="<?php echo esc_attr($desk_set); ?>" sizes="100vw"><img <?php echo $first ? 'src' : 'data-src'; ?>="<?php echo esc_url($desk_src); ?>" alt="<?php echo esc_attr($alt); ?>" width="<?php echo (int) $w; ?>" height="<?php echo (int) $hh; ?>"<?php echo $first ? ' fetchpriority="high"' : ''; ?> loading="eager" decoding="async"></picture></div>
-<?php endforeach; ?>
+<?php echo pe_hero_html($a); ?>
     </div>
     <span class="hero__shade-top"></span><span class="hero__shade-bottom"></span>
     <div class="hero__content container">
       <h1 class="brandmark brandmark--logo intro-anim" style="--i:1"><img class="brandmark__logo" src="<?php echo esc_url(PE_URI); ?>/assets/img/logo-word.svg" alt="Prime Encounters" width="1095" height="117" loading="eager"> <span class="brandmark__tag"><?php echo pe_t($a['tagline']); ?></span></h1>
     </div>
-    <div class="hero__dots" data-hero-dots aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="hero__dots" data-hero-dots aria-hidden="true"><?php echo str_repeat("<i></i>", max(1, pe_hero_count($a))); ?></div>
     <a class="hero__scroll" href="#introduction" aria-label="Scroll down"><span></span></a>
   </section>
 <?php
@@ -82,7 +62,7 @@ function pe_sc_pe_intro($atts = [], $content = '') {
 add_shortcode('pe_intro', 'pe_sc_pe_intro');
 
 function pe_sc_pe_travel($atts = [], $content = '') {
-    $a = shortcode_atts(pe_sc_defaults('pe_travel'), $atts, 'pe_travel');
+    $a = shortcode_atts(pe_sc_defaults('pe_travel') + pe_sc_extra('pe_travel'), $atts, 'pe_travel');
     $items = pe_items($a['items'], pe_sc_items_default('pe_travel'));
     ob_start(); ?>
 <section class="section travel" id="travel">
@@ -90,16 +70,13 @@ function pe_sc_pe_travel($atts = [], $content = '') {
       <div class="split__media">
         <div class="stack" data-stack data-reveal>
           <div class="stack__stage">
-            <figure class="stack__slide"><img src="<?php echo esc_url(PE_URI); ?>/assets/img/travel1.webp" alt="Travel companion on a terrace" loading="lazy" width="825" height="1100" srcset="<?php echo esc_url(PE_URI); ?>/assets/img/travel1-600.webp 600w, <?php echo esc_url(PE_URI); ?>/assets/img/travel1.webp 825w" sizes="(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px" decoding="async"></figure>
-            <figure class="stack__slide"><img src="<?php echo esc_url(PE_URI); ?>/assets/img/travel2.webp" alt="Evening in a luxury hotel" loading="lazy" width="733" height="1100" srcset="<?php echo esc_url(PE_URI); ?>/assets/img/travel2-600.webp 600w, <?php echo esc_url(PE_URI); ?>/assets/img/travel2.webp 733w" sizes="(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px" decoding="async"></figure>
-            <figure class="stack__slide"><img src="<?php echo esc_url(PE_URI); ?>/assets/img/travel3.webp" alt="Seaside dinner" loading="lazy" width="733" height="1100" srcset="<?php echo esc_url(PE_URI); ?>/assets/img/travel3-600.webp 600w, <?php echo esc_url(PE_URI); ?>/assets/img/travel3.webp 733w" sizes="(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px" decoding="async"></figure>
-            <figure class="stack__slide"><img src="<?php echo esc_url(PE_URI); ?>/assets/img/port1.webp" alt="Elegant portrait" loading="lazy" width="900" height="900" srcset="<?php echo esc_url(PE_URI); ?>/assets/img/port1-600.webp 600w, <?php echo esc_url(PE_URI); ?>/assets/img/port1.webp 900w" sizes="(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px" decoding="async"></figure>
+            <?php echo pe_stack_html($a); ?>
           </div>
           <div class="stack__controls">
             <button class="round round--outline" type="button" aria-label="Previous" data-prev><svg viewBox="0 0 24 10" aria-hidden="true"><path d="M23 5H1M5.6 9.2L1 5L5.6.8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
             <button class="round round--gold" type="button" aria-label="Next" data-next><svg viewBox="0 0 24 10" aria-hidden="true"><path d="M1 5H23M18.4 9.2L23 5L18.4.8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
             
-            <span class="stack__segs" data-segs><i></i><i></i><i></i></span>
+            <span class="stack__segs" data-segs><?php echo str_repeat("<i></i>", max(1, pe_stack_count($a))); ?></span>
           </div>
         </div>
       </div>
@@ -124,7 +101,7 @@ function pe_sc_pe_travel($atts = [], $content = '') {
 add_shortcode('pe_travel', 'pe_sc_pe_travel');
 
 function pe_sc_pe_portfolios($atts = [], $content = '') {
-    $a = shortcode_atts(pe_sc_defaults('pe_portfolios'), $atts, 'pe_portfolios');
+    $a = shortcode_atts(pe_sc_defaults('pe_portfolios') + pe_sc_extra('pe_portfolios'), $atts, 'pe_portfolios');
     $content = trim((string) $content) !== '' ? $content : pe_sc_content_default('pe_portfolios');
     ob_start(); ?>
 <section class="section portfolios" id="portfolios">
@@ -140,14 +117,14 @@ function pe_sc_pe_portfolios($atts = [], $content = '') {
       </div>
       <div class="split__media">
         <div class="collage">
-          <figure class="collage__main" data-reveal><img src="<?php echo esc_url(PE_URI); ?>/assets/img/port1.webp" alt="Portfolio" loading="lazy" width="900" height="900" srcset="<?php echo esc_url(PE_URI); ?>/assets/img/port1-600.webp 600w, <?php echo esc_url(PE_URI); ?>/assets/img/port1.webp 900w" sizes="(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px" decoding="async"></figure>
+          <figure class="collage__main" data-reveal><img src="<?php echo esc_url(pe_img_src($a['c1'], 'port1.webp')); ?>" alt="Portfolio" loading="lazy" width="900" height="900" <?php echo pe_img_srcset($a['c1'], 'port1', '(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px'); ?> decoding="async"></figure>
           <figure class="collage__private" data-reveal style="--d:.1s">
-            <img src="<?php echo esc_url(PE_URI); ?>/assets/img/port2.webp" alt="" loading="lazy" width="900" height="900" srcset="<?php echo esc_url(PE_URI); ?>/assets/img/port2-600.webp 600w, <?php echo esc_url(PE_URI); ?>/assets/img/port2.webp 900w" sizes="(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px" decoding="async">
+            <img src="<?php echo esc_url(pe_img_src($a['c2'], 'port2.webp')); ?>" alt="" loading="lazy" width="900" height="900" <?php echo pe_img_srcset($a['c2'], 'port2', '(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px'); ?> decoding="async">
             <span class="veil"></span>
             <span class="lock"><span class="lock__circle"><svg class="i-lock" viewBox="0 0 15 18" aria-hidden="true"><path class="lock-body" d="M.41 7.34h14.18v10.24H.41z" fill="none" stroke="currentColor" stroke-width="1.2"/><path class="lock-shackle" d="M3.41 7.34V4.85a4.09 4.09 0 0 1 8.18 0v2.49" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7.5 11.08v2.77" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="lock__label"><?php echo pe_t($a['private']); ?></span></span>
           </figure>
           <figure class="collage__private" data-reveal style="--d:.2s">
-            <img src="<?php echo esc_url(PE_URI); ?>/assets/img/port3.webp" alt="" loading="lazy" width="900" height="1316" srcset="<?php echo esc_url(PE_URI); ?>/assets/img/port3-600.webp 600w, <?php echo esc_url(PE_URI); ?>/assets/img/port3.webp 900w" sizes="(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px" decoding="async">
+            <img src="<?php echo esc_url(pe_img_src($a['c3'], 'port3.webp')); ?>" alt="" loading="lazy" width="900" height="1316" <?php echo pe_img_srcset($a['c3'], 'port3', '(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px'); ?> decoding="async">
             <span class="veil"></span>
             <span class="lock"><span class="lock__circle"><svg class="i-lock" viewBox="0 0 15 18" aria-hidden="true"><path class="lock-body" d="M.41 7.34h14.18v10.24H.41z" fill="none" stroke="currentColor" stroke-width="1.2"/><path class="lock-shackle" d="M3.41 7.34V4.85a4.09 4.09 0 0 1 8.18 0v2.49" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7.5 11.08v2.77" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="lock__label"><?php echo pe_t($a['private']); ?></span></span>
           </figure>

@@ -21,3 +21,6 @@
 .prose .wpb_single_image img, .legal .wpb_single_image img { max-width: 100%; height: auto; }
 /* the hero is wrapped by WPBakery now, so ".hero + .section" no longer matches */
 .page-home #introduction { padding-top: var(--gap); }
+
+/* photos inside <picture> (stack) keep filling their frame */
+.stack__slide picture { display: contents; }

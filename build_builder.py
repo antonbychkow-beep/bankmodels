@@ -205,4 +205,35 @@ out.append("function pe_sc_items_default($tag) {\n    static $d = null;\n    if 
 out.append("function pe_sc_content_default($tag) {\n    static $d = null;\n    if ($d === null) { $d = json_decode(%s, true); }\n    return $d[$tag] ?? '';\n}\n" % phpq(json.dumps(content_defaults, ensure_ascii=False)))
 (T / "inc/builder-render.php").write_text("\n".join(out))
 (T / "front-page.php").write_text("<?php get_header(); ?>\n<?php\nwhile (have_posts()) : the_post();\n    $pe_c = get_the_content();\n    echo apply_filters('the_content', trim($pe_c) !== '' ? $pe_c : pe_default_home());\nendwhile;\n?>\n<?php get_footer(); ?>\n")
+
+# ------------------------------------------------------------------ photo fields (patched into the generated render code)
+R = T / "inc/builder-render.php"
+src = R.read_text()
+SIZES = "(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px"
+def img_swap(src, name, key):
+    pat_src = 'src="<?php echo esc_url(PE_URI); ?>/assets/img/%s.webp"' % name
+    assert src.count(pat_src) >= 1, name
+    i = src.index(pat_src)
+    src = src[:i] + 'src="<?php echo esc_url(pe_img_src($a[\'%s\'], \'%s.webp\')); ?>"' % (key, name) + src[i + len(pat_src):]
+    m = re.compile(r'srcset="<\?php echo esc_url\(PE_URI\); \?>/assets/img/%s-600\.webp 600w, .*?" sizes="[^"]*"' % name, re.S).search(src, i)
+    assert m, name
+    return src[:m.start()] + "<?php echo pe_img_srcset($a['%s'], '%s', '%s'); ?>" % (key, name, SIZES) + src[m.end():]
+a0 = src.index('<figure class="stack__slide">')
+a1 = src.index('</figure>', src.rindex('<figure class="stack__slide">')) + len('</figure>')
+src = src[:a0] + "<?php echo pe_stack_html($a); ?>" + src[a1:]
+src = src.replace('<span class="stack__segs" data-segs><i></i><i></i><i></i></span>', '<span class="stack__segs" data-segs><?php echo str_repeat("<i></i>", max(1, pe_stack_count($a))); ?></span>')
+for key, name in (('c1', 'port1'), ('c2', 'port2'), ('c3', 'port3')):
+    # collage images come after the stack, so search from the portfolios function on
+    head, tail = src.split("function pe_sc_pe_portfolios", 1)
+    tail = img_swap(tail, name, key)
+    src = head + "function pe_sc_pe_portfolios" + tail
+for tag in ('pe_hero', 'pe_travel', 'pe_portfolios'):
+    src = src.replace("shortcode_atts(pe_sc_defaults('%s')," % tag, "shortcode_atts(pe_sc_defaults('%s') + pe_sc_extra('%s')," % (tag, tag))
+# hero: slides come from the element (add / remove / reorder), else Settings > Prime Encounters, else the theme photos
+h0 = src.index("<?php\n$slides = pe_default_hero();")
+h1 = src.index("endforeach; ?>", h0) + len("endforeach; ?>")
+src = src[:h0] + "<?php echo pe_hero_html($a); ?>" + src[h1:]
+src = src.replace('<div class="hero__dots" data-hero-dots aria-hidden="true"><i></i><i></i><i></i></div>', '<div class="hero__dots" data-hero-dots aria-hidden="true"><?php echo str_repeat("<i></i>", max(1, pe_hero_count($a))); ?></div>')
+assert "pe_hero_html" in src and "pe_hero_count" in src and "pe_stack_html" in src and "pe_stack_count" in src
+R.write_text(src)
 print("builder:", ", ".join(defaults), "| items:", {k: len(v) for k, v in items_defaults.items()})
