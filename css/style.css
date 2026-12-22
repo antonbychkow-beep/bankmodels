@@ -1179,3 +1179,9 @@ main, .site-footer, footer { max-width: 100%; overflow-x: clip; }
 .cookie__btn { flex: 1; height: 44px; padding: 0 18px; font: 500 13px/1 var(--sans, 'Montserrat', sans-serif); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; border: 1px solid var(--gold, #b79a58); background: var(--gold, #b79a58); color: #fff; }
 .cookie__btn--ghost { background: transparent; color: var(--gold-dark, #887344); }
 @media (min-width: 768px) { .cookie { flex-direction: row; align-items: center; gap: 24px; left: 24px; bottom: 24px; right: auto; margin: 0; } .cookie__btns { flex: none; } .cookie__btn { flex: none; min-width: 112px; } }
+/* Round 19: more compact cookie notice on phones */
+@media (max-width: 767px) {
+  .cookie { left: 10px; right: 10px; bottom: 10px; max-width: 300px; margin: 0 auto 0 10px; padding: 10px 12px; gap: 8px; font-size: 12px; line-height: 17px; }
+  .cookie__btns { gap: 8px; }
+  .cookie__btn { height: 32px; padding: 0 8px; font-size: 10.5px; letter-spacing: .1em; }
+}

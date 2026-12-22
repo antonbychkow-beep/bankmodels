@@ -46,7 +46,7 @@
   </div>
 </footer>
 <div class="cookie" role="dialog" aria-live="polite" aria-label="Cookie notice" data-cookie hidden>
-  <p class="cookie__text">We&nbsp;use only the&nbsp;cookies needed to&nbsp;run this&nbsp;website. With&nbsp;your&nbsp;consent we&nbsp;may also use anonymous analytics to&nbsp;improve it. See our <a href="<?php echo esc_url(home_url('/cookie-policy/')); ?>">Cookie Policy</a>.</p>
+  <p class="cookie__text">We&nbsp;use essential cookies and, with&nbsp;your&nbsp;consent, anonymous analytics. <a href="<?php echo esc_url(home_url('/cookie-policy/')); ?>">Cookie Policy</a></p>
   <div class="cookie__btns"><button class="cookie__btn cookie__btn--ghost" type="button" data-cookie-no>Decline</button><button class="cookie__btn" type="button" data-cookie-yes>Accept</button></div>
 </div>
 
