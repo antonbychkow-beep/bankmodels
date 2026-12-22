@@ -60,10 +60,6 @@ while ($rel->have_posts()) : $rel->the_post(); ?>
 <?php echo pe_home_element('pe_contact'); ?>
 
 
-  <div class="container life-wrap">
-    <a class="btn btn--outline btn--block btn--serif" href="<?php echo esc_url(pe_articles_url()); ?>" data-reveal><span>LIFE CELEBRATION</span><svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></a>
-  </div>
-
   <section class="section articles-home" id="articles">
     <div class="container">
       <header class="sec-head sec-head--center">

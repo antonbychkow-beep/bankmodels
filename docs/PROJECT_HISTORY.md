@@ -176,3 +176,8 @@ docs/PROJECT_HISTORY.md этот файл
 - Hero: поле «Heading over the photo» (пусто = логотип). Introduction и Elite Travel: «Photo position (computers)» Left / Right.
 - Любая страница с `[pe_hero` получает шапку поверх фото и размеры текста как на главной (`pe_is_hero_page`).
 - `pe_rich` убирает половинки абзацев, которые оставляет редактор.
+
+## Раунд 24
+
+- Убрана кнопка LIFE CELEBRATION под статьёй. Карточки статей везде квадратные (`medium_large` без предварительной обрезки).
+- Точки у списков показываются и для текста, вставленного с другого WordPress (`ul.wp-block-list`).

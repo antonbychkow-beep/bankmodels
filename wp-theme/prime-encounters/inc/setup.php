@@ -112,7 +112,7 @@ function pe_arrow() {
 }
 
 /* Card image: featured image, cropped 2:3 */
-function pe_card_image($size = 'pe-card') {
+function pe_card_image($size = 'medium_large') { // not pre-cropped: the card itself shows a square
     if (has_post_thumbnail()) {
         return get_the_post_thumbnail(null, $size, ['loading' => 'lazy', 'decoding' => 'async', 'alt' => get_the_title()]);
     }

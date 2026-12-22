@@ -1095,7 +1095,7 @@ body.is-locked { overflow: hidden; }
 /* articles list: smaller previews and text */
 .list-hero .body-text { font-size: 16px; line-height: 1.55; max-width: 560px; margin-left: auto; margin-right: auto; }
 .grid { gap: 40px 20px; }
-.grid .art-card__img, .grid .art-card--list .art-card__img { aspect-ratio: 16 / 10 !important; }
+.grid .art-card__img, .grid .art-card--list .art-card__img { aspect-ratio: 1 !important; }
 .art-card--list .art-card__title { margin: 16px 0 8px; }
 .art-card--list .art-card__excerpt, .carousel .art-card__excerpt { font-size: 15px; line-height: 1.5; -webkit-line-clamp: 4; line-clamp: 4; }
 @media (min-width: 768px) { .grid { grid-template-columns: repeat(2, 1fr); } }
