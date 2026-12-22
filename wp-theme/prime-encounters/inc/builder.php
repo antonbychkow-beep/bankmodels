@@ -15,7 +15,8 @@ require_once __DIR__ . '/builder-render.php';
 
 /** Plain text field: escaped, " || " becomes a line break. */
 function pe_t($s) {
-    return preg_replace('/\s*\|\|\s*/', '<br>', esc_html((string) $s));
+    $s = str_replace(['``', '`{`', '`}`'], ['"', '[', ']'], (string) $s);   // how WPBakery stores quotes and brackets in a field
+    return preg_replace('/\s*\|\|\s*/', '<br>', esc_html($s));
 }
 
 /** Rich text (editor field): paragraphs, bold, links. */

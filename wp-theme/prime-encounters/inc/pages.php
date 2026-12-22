@@ -117,10 +117,11 @@ function pe_toc_html($toc, $label) {
 
 /** Text made of rows: heading anchors, table of contents, reveal animation. Returns ['toc', 'html']. */
 function pe_prepare_text($html) {
-    if (strpos($html, 'wpb_text_column') !== false) {
+    if (strpos($html, 'wpb_text_column') !== false || strpos($html, '<div class="ab ') !== false) {
         // the animation attribute is added here, so the text in the editor stays clean
         $html = preg_replace('#<(p|h2|h3|ul|ol|blockquote)(?=[\s>])(?![^>]*data-reveal)#i', '<$1 data-reveal', $html);
         $html = preg_replace('#<div(\s+)class="wpb_single_image#', '<div data-reveal$1class="wpb_single_image', $html);
+        $html = str_replace('<div class="ab ab--', '<div data-reveal class="ab ab--', $html);
     }
     $art = pe_prepare_article($html);
     $art['html'] = preg_replace_callback('#(?:<p[^>]*>\s*)?<!--pe-toc:(.*?)-->(?:\s*</p>)?#s', function ($m) use ($art) { return pe_toc_html($art['toc'], $m[1]); }, $art['html']);
@@ -129,7 +130,7 @@ function pe_prepare_text($html) {
 
 /** Pages: designed sections and columns use the full width, plain text keeps the narrow column. */
 function pe_page_layout($raw) {
-    $sections = preg_match('/\[pe_(?!toc)/', $raw);
+    $sections = preg_match('/\[pe_(?!toc|a_)/', $raw);
     return [
         'full' => (bool) $sections,
         'head' => strpos($raw, '[pe_page_head') === false && strpos($raw, '[pe_hero') === false,

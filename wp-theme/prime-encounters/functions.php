@@ -13,6 +13,7 @@ require_once PE_DIR . '/inc/data.php';
 require_once PE_DIR . '/inc/builder.php';
 require_once PE_DIR . '/inc/pages.php';
 require_once PE_DIR . '/inc/templates.php';
+require_once PE_DIR . '/inc/article-blocks.php';
 require_once PE_DIR . '/inc/setup.php';
 require_once PE_DIR . '/inc/options.php';
 require_once PE_DIR . '/inc/seo.php';

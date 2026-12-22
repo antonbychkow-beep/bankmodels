@@ -49,6 +49,7 @@ function pe_builder_templates() {
         ['Block: video player', pe_tpl_row('[vc_video link=""]')],
         ['Block: video with a cover photo', pe_tpl_row('[vc_single_image img_size="full" el_class="pe-photo pe-video"]')],
     ];
+    $list_of = array_merge(pe_ab_templates(), $list_of);
     return array_map(function ($t) { return ['name' => $t[0], 'content' => $t[1]]; }, $list_of);
 }
 /* Only the blocks that match this design (the stock templates of the plugin do not) */
