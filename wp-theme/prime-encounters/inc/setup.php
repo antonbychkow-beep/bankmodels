@@ -37,9 +37,14 @@ add_action('wp_head', function () {
     }
 }, 1);
 
+/** Home, or any page that starts with the designed first screen: same header and text sizes as Home. */
+function pe_is_hero_page() {
+    return is_front_page() || (is_page() && strpos((string) get_post_field('post_content', get_queried_object_id()), '[pe_hero') !== false);
+}
+
 /* Body classes used by the stylesheet */
 add_filter('body_class', function ($classes) {
-    if (is_front_page()) {
+    if (pe_is_hero_page()) {
         $classes[] = 'page-home';
     } elseif (pe_is_articles() || is_archive() || is_search()) {
         $classes[] = 'page-inner';

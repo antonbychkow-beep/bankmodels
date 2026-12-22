@@ -9,7 +9,7 @@
 <?php wp_body_open(); ?>
 
 <a class="skip" href="#main">Skip to&nbsp;content</a>
-<header class="site-header<?php echo is_front_page() ? ' site-header--over' : ''; ?>" data-header>
+<header class="site-header<?php echo pe_is_hero_page() ? ' site-header--over' : ''; ?>" data-header>
   <div class="site-header__inner">
     <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" data-menu-open><span></span><span></span><span></span></button>
     <a class="logo" href="<?php echo esc_url(home_url('/')); ?>" aria-label="Home"><img class="logo__mono" src="<?php echo esc_url(PE_URI); ?>/assets/img/logo-mono.svg" alt="" width="587" height="586" loading="eager" decoding="async"><img class="logo__img" src="<?php echo esc_url(PE_URI); ?>/assets/img/logo.svg" alt="Prime Encounters — Premium Introductions" width="1095" height="188" loading="eager" decoding="async"></a>

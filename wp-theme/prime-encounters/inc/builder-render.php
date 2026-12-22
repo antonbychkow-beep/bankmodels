@@ -11,7 +11,7 @@ function pe_sc_pe_hero($atts = [], $content = '') {
     </div>
     <span class="hero__shade-top"></span><span class="hero__shade-bottom"></span>
     <div class="hero__content container">
-      <h1 class="brandmark brandmark--logo intro-anim" style="--i:1"><img class="brandmark__logo" src="<?php echo esc_url(PE_URI); ?>/assets/img/logo-word.svg" alt="Prime Encounters" width="1095" height="117" loading="eager"> <span class="brandmark__tag"><?php echo pe_t($a['tagline']); ?></span></h1>
+      <h1 class="brandmark brandmark--logo intro-anim" style="--i:1"><?php if ($pe_h = pe_hero_title($a)) : echo $pe_h; else : ?><img class="brandmark__logo" src="<?php echo esc_url(PE_URI); ?>/assets/img/logo-word.svg" alt="Prime Encounters" width="1095" height="117" loading="eager"><?php endif; ?> <span class="brandmark__tag"><?php echo pe_t($a['tagline']); ?></span></h1>
     </div>
     <div class="hero__dots" data-hero-dots aria-hidden="true"><?php echo str_repeat("<i></i>", max(1, pe_hero_count($a))); ?></div>
     <a class="hero__scroll" href="#introduction" aria-label="Scroll down"><span></span></a>
@@ -22,11 +22,11 @@ function pe_sc_pe_hero($atts = [], $content = '') {
 add_shortcode('pe_hero', 'pe_sc_pe_hero');
 
 function pe_sc_pe_intro($atts = [], $content = '') {
-    $a = shortcode_atts(pe_sc_defaults('pe_intro'), $atts, 'pe_intro');
+    $a = shortcode_atts(pe_sc_defaults('pe_intro') + pe_sc_extra('pe_intro'), $atts, 'pe_intro');
     $items = pe_items($a['items'], pe_sc_items_default('pe_intro'));
     ob_start(); ?>
 <section class="section intro" id="introduction">
-    <div class="container split">
+    <div class="container split<?php echo pe_side_class($a); ?>">
       <div class="split__media">
         <header class="sec-head sec-head--mobile">
           <p class="eyebrow" data-reveal><?php echo pe_t($a['eyebrow']); ?></p>
@@ -66,7 +66,7 @@ function pe_sc_pe_travel($atts = [], $content = '') {
     $items = pe_items($a['items'], pe_sc_items_default('pe_travel'));
     ob_start(); ?>
 <section class="section travel" id="travel">
-    <div class="container split">
+    <div class="container split<?php echo pe_side_class($a); ?>">
       <div class="split__media">
         <div class="stack" data-stack data-reveal>
           <div class="stack__stage">

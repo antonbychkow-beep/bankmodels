@@ -48,7 +48,7 @@ after_main = re.sub(r'<script src="js/main\.js[^"]*" defer></script>\s*', '', af
 after_main = after_main.replace('</body>', '').replace('</html>', '')
 
 header_html = wp_urls(after_body)
-header_html = re.sub(r'class="site-header[^"]*"', 'class="site-header<?php echo is_front_page() ? \' site-header--over\' : \'\'; ?>"', header_html, count=1)
+header_html = re.sub(r'class="site-header[^"]*"', 'class="site-header<?php echo pe_is_hero_page() ? \' site-header--over\' : \'\'; ?>"', header_html, count=1)
 header_html = header_html.replace('mailto:info@primeencounters.com', 'mailto:<?php echo esc_attr(pe_setting(\'email\')); ?>')
 header_html = header_html.replace('>info@primeencounters.com</a>', '><?php echo esc_html(pe_setting(\'email\')); ?></a>')
 header_html = header_html.replace('aria-label="Home"', 'aria-label="Home"')
@@ -194,7 +194,8 @@ page_head, page_tail = pm[:a].rstrip(), pm[b:]
 write("page.php", """<?php get_header(); while (have_posts()) : the_post();
 $raw = get_the_content();
 $lay = pe_page_layout($raw);
-$text = pe_prepare_text(apply_filters('the_content', $raw));
+$html = apply_filters('the_content', $raw);
+$text = strpos($raw, '[pe_hero') !== false ? ['html' => $html] : pe_prepare_text($html); // pages made of the designed sections stay as they are
 if ($lay['head']) : ?>
 """ + page_head.strip("\n") + """
   </div>

@@ -20,7 +20,8 @@ function pe_t($s) {
 
 /** Rich text (editor field): paragraphs, bold, links. */
 function pe_rich($html) {
-    return wp_kses_post(wpautop(trim((string) $html)));
+    $html = preg_replace(['#^\s*(</p>|<br\s*/?>)\s*#', '#\s*<p>\s*$#'], '', (string) $html); // halves of paragraphs left by the editor
+    return preg_replace('#<p>\s*</p>#', '', wp_kses_post(wpautop(trim($html))));
 }
 
 /** Rows of a "param_group" field: urlencoded JSON -> list of ['title','text']. */
@@ -224,8 +225,9 @@ function pe_stack_html($a) {
 /** Photo attributes that have no default text (all empty = theme photos). */
 function pe_sc_extra($tag) {
     $x = [
-        'pe_hero' => ['slides' => ''],
-        'pe_travel' => ['photos' => ''],
+        'pe_hero' => ['title' => '', 'slides' => ''],
+        'pe_intro' => ['side' => ''],
+        'pe_travel' => ['photos' => '', 'side' => ''],
         'pe_portfolios' => ['c1' => '', 'c2' => '', 'c3' => ''],
     ];
     return $x[$tag] ?? [];
@@ -240,6 +242,16 @@ function pe_vc_text($name, $heading, $desc = '', $type = 'textfield') {
     $p = ['type' => $type, 'heading' => $heading, 'param_name' => $name, 'std' => $std, 'value' => $std, 'admin_label' => true];
     if ($desc) { $p['description'] = $desc; }
     return $p;
+}
+/** Which side of the section the photo is on (computers; on phones the photo is always above the text). */
+function pe_vc_side() {
+    return ['type' => 'dropdown', 'heading' => 'Photo position (computers)', 'param_name' => 'side', 'value' => ['Left' => '', 'Right' => 'right'],
+        'description' => 'Swaps the photo and the text. No need to split the row into columns.'];
+}
+function pe_side_class($a) { return ($a['side'] ?? '') === 'right' ? ' split--reverse' : ''; }
+function pe_hero_title($a) {
+    $t = trim((string) ($a['title'] ?? ''));
+    return $t === '' ? '' : '<span class="brandmark__title">' . pe_t($t) . '</span>';
 }
 function pe_vc_image($name, $heading) {
     return ['type' => 'attach_image', 'heading' => $heading, 'param_name' => $name, 'description' => 'Leave empty to keep the current photo.'];
@@ -265,20 +277,21 @@ add_action('vc_before_init', function () {
     $GLOBALS['pe_vc_tag'] = 'pe_hero';
     $defs[] = ['name' => 'Hero (first screen)', 'base' => 'pe_hero', 'icon' => 'icon-wpb-images-stack',
         'description' => 'Tagline under the logo and the three slider photos.',
-        'params' => [pe_vc_text('tagline', 'Tagline'), pe_vc_photos('slides', 'Slider photos', 'Slide', 'Add, remove and reorder the slides. Each slide has a wide photo for computers and an optional tall photo for phones. If the list is empty the current photos are used.')]];
+        'params' => [['type' => 'textfield', 'heading' => 'Heading over the photo', 'param_name' => 'title', 'admin_label' => true, 'description' => 'For example: About Us. Leave empty to show the golden Prime Encounters logo.'],
+            pe_vc_text('tagline', 'Tagline', 'Small line under the heading.'), pe_vc_photos('slides', 'Slider photos', 'Slide', 'Add, remove and reorder the slides. Each slide has a wide photo for computers and an optional tall photo for phones. If the list is empty the current photos are used.')]];
 
     $GLOBALS['pe_vc_tag'] = 'pe_intro';
     $defs[] = ['name' => 'Introduction', 'base' => 'pe_intro', 'icon' => 'icon-wpb-layer-shape-text',
         'description' => 'Photo, lead text and the 4-item accordion.',
         'params' => [pe_vc_text('eyebrow', 'Small heading'), pe_vc_text('title', 'Heading'), pe_vc_text('play', 'Film button label'),
             pe_vc_text('lead', 'Lead sentence', '', 'textarea'), pe_vc_group('pe_intro', 'Accordion', 'Item title', 'Item text'),
-            pe_vc_text('button', 'Button label'), pe_vc_image('image', 'Photo')]];
+            pe_vc_text('button', 'Button label'), pe_vc_image('image', 'Photo'), pe_vc_side()]];
 
     $GLOBALS['pe_vc_tag'] = 'pe_travel';
     $defs[] = ['name' => 'Elite Travel', 'base' => 'pe_travel', 'icon' => 'icon-wpb-layer-shape-text',
         'description' => 'Photo stack, lead text and accordion.',
         'params' => [pe_vc_text('eyebrow', 'Small heading'), pe_vc_text('title', 'Heading', $br), pe_vc_text('lead', 'Lead sentence', '', 'textarea'),
-            pe_vc_group('pe_travel', 'Accordion', 'Item title', 'Item text'), pe_vc_text('button', 'Button label'),
+            pe_vc_group('pe_travel', 'Accordion', 'Item title', 'Item text'), pe_vc_text('button', 'Button label'), pe_vc_side(),
             pe_vc_photos('photos', 'Photo stack', 'Photo', 'Add, remove and reorder the photos. Each one can have a separate photo for phones. If the list is empty the current photos are used.')]];
 
     $GLOBALS['pe_vc_tag'] = 'pe_portfolios';

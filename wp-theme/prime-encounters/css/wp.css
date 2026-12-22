@@ -53,3 +53,11 @@
 
 /* photos inside <picture> (stack) keep filling their frame */
 .stack__slide picture { display: contents; }
+
+/* a designed section always takes the full width, even if its row was split into columns */
+.vc_row > .vc_column_container:has(.section, .hero), .wpb_row > .wpb_column:has(.section, .hero) { float: none; clear: both; width: 100%; max-width: none; flex: 0 0 100%; }
+.vc_row:has(.section, .hero) > .vc_column_container:not(:has(.wpb_wrapper > *)) { min-height: 0; }
+/* own heading on the first screen instead of the logo */
+.brandmark__title { display: block; font-family: var(--serif); font-weight: 600; font-size: 46px; line-height: 1.08; text-align: center; color: var(--gold-light); text-shadow: 0 2px 22px rgba(0, 0, 0, .45); }
+@media (min-width: 768px) { .brandmark__title { font-size: 68px; } }
+@media (min-width: 1100px) { .brandmark__title { font-size: 84px; } .travel .split--reverse .split__media { order: 2; } }

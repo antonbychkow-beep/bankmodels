@@ -227,13 +227,19 @@ for key, name in (('c1', 'port1'), ('c2', 'port2'), ('c3', 'port3')):
     head, tail = src.split("function pe_sc_pe_portfolios", 1)
     tail = img_swap(tail, name, key)
     src = head + "function pe_sc_pe_portfolios" + tail
-for tag in ('pe_hero', 'pe_travel', 'pe_portfolios'):
+for tag in ('pe_hero', 'pe_intro', 'pe_travel', 'pe_portfolios'):
     src = src.replace("shortcode_atts(pe_sc_defaults('%s')," % tag, "shortcode_atts(pe_sc_defaults('%s') + pe_sc_extra('%s')," % (tag, tag))
 # hero: slides come from the element (add / remove / reorder), else Settings > Prime Encounters, else the theme photos
 h0 = src.index("<?php\n$slides = pe_default_hero();")
 h1 = src.index("endforeach; ?>", h0) + len("endforeach; ?>")
 src = src[:h0] + "<?php echo pe_hero_html($a); ?>" + src[h1:]
 src = src.replace('<div class="hero__dots" data-hero-dots aria-hidden="true"><i></i><i></i><i></i></div>', '<div class="hero__dots" data-hero-dots aria-hidden="true"><?php echo str_repeat("<i></i>", max(1, pe_hero_count($a))); ?></div>')
+# hero heading: own text instead of the logo; photo side in Introduction and Elite Travel
+src, n = re.subn(r'(<img class="brandmark__logo".*?loading="eager">)', lambda m: "<?php if ($pe_h = pe_hero_title($a)) : echo $pe_h; else : ?>" + m.group(1) + "<?php endif; ?>", src, count=1, flags=re.S)
+assert n == 1
+for tag in ('pe_intro', 'pe_travel'):
+    i = src.index("function pe_sc_" + tag); j = src.index('<div class="container split">', i)
+    src = src[:j] + '<div class="container split<?php echo pe_side_class($a); ?>">' + src[j + len('<div class="container split">'):]
 assert "pe_hero_html" in src and "pe_hero_count" in src and "pe_stack_html" in src and "pe_stack_count" in src
 R.write_text(src)
 print("builder:", ", ".join(defaults), "| items:", {k: len(v) for k, v in items_defaults.items()})

@@ -1,7 +1,8 @@
 <?php get_header(); while (have_posts()) : the_post();
 $raw = get_the_content();
 $lay = pe_page_layout($raw);
-$text = pe_prepare_text(apply_filters('the_content', $raw));
+$html = apply_filters('the_content', $raw);
+$text = strpos($raw, '[pe_hero') !== false ? ['html' => $html] : pe_prepare_text($html); // pages made of the designed sections stay as they are
 if ($lay['head']) : ?>
   <div class="container">
     <nav class="crumbs intro-anim" style="--i:0" aria-label="Breadcrumb"><a href="<?php echo esc_url(home_url('/')); ?>">Home Page</a><span class="crumbs__sep" aria-hidden="true"></span><span><?php the_title(); ?></span></nav>
