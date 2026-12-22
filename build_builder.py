@@ -240,6 +240,9 @@ assert n == 1
 for tag in ('pe_intro', 'pe_travel'):
     i = src.index("function pe_sc_" + tag); j = src.index('<div class="container split">', i)
     src = src[:j] + '<div class="container split<?php echo pe_side_class($a); ?>">' + src[j + len('<div class="container split">'):]
+i = src.index('function pe_sc_pe_intro'); b = '<button class="play" type="button" aria-label="Watch the film">'
+assert b in src[i:]
+src = src[:i] + src[i:].replace(b, b[:-1] + "<?php echo pe_video_attr($a['video']); ?>>", 1)
 assert "pe_hero_html" in src and "pe_hero_count" in src and "pe_stack_html" in src and "pe_stack_count" in src
 R.write_text(src)
 print("builder:", ", ".join(defaults), "| items:", {k: len(v) for k, v in items_defaults.items()})

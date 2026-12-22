@@ -46,7 +46,8 @@ function pe_builder_templates() {
         ['Block: two photos', pe_tpl_cols(pe_tpl_photo(), pe_tpl_photo())],
         ['Block: list with bold headings', $list],
         ['Block: quote', $quote],
-        ['Block: video', pe_tpl_row('[vc_video link=""]')],
+        ['Block: video player', pe_tpl_row('[vc_video link=""]')],
+        ['Block: video with a cover photo', pe_tpl_row('[vc_single_image img_size="full" el_class="pe-photo pe-video"]')],
     ];
     return array_map(function ($t) { return ['name' => $t[0], 'content' => $t[1]]; }, $list_of);
 }
@@ -84,12 +85,57 @@ function pe_block_attr($block, $key) {
     return is_array($a) && isset($a[$key]) ? $a[$key] : (pe_sc_defaults($block[0])[$key] ?? '');
 }
 
-/* ---------------- Video: Kinescope links work in the "Video Player" element ---------------- */
+/* ---------------- Video: Kinescope, Vimeo, YouTube links and files from Media ---------------- */
+
+/** Address of the player for a pasted link: ['type' => iframe|file, 'src' => url] or null. */
+function pe_video_source($link, $autoplay = false) {
+    $link = trim(html_entity_decode((string) $link, ENT_QUOTES, 'UTF-8'));
+    if (preg_match('#<iframe[^>]+src=["\']([^"\']+)#i', $link, $m)) { $link = $m[1]; }   // a whole embed code was pasted
+    if ($link !== '' && !preg_match('#^(https?:)?/#i', $link)) { $link = 'https://' . $link; }
+    $auto = $autoplay ? '1' : '';
+    if (preg_match('#^(?:https?:)?//(?:www\.)?kinescope\.io/(?:embed/|preview/)?([A-Za-z0-9-]{8,40})(?:[/?\#]|$)#i', $link, $m)) {
+        return ['type' => 'iframe', 'src' => 'https://kinescope.io/embed/' . $m[1] . ($auto ? '?autoplay=1' : '')];
+    }
+    if (preg_match('#^(?:https?:)?//(?:www\.|player\.)?vimeo\.com/(?:video/|manage/videos/|channels/[^/]+/)?(\d{6,})(?:/([0-9a-f]{6,}))?#i', $link, $m)) {
+        $h = $m[2] ?? '';
+        if (!$h && preg_match('#[?&]h=([0-9a-f]{6,})#i', $link, $q)) { $h = $q[1]; }
+        $args = array_filter(['h' => $h, 'dnt' => '1', 'autoplay' => $auto]);
+        return ['type' => 'iframe', 'src' => 'https://player.vimeo.com/video/' . $m[1] . '?' . http_build_query($args)];
+    }
+    if (preg_match('#^(?:https?:)?//(?:www\.|m\.)?(?:youtube(?:-nocookie)?\.com/(?:watch\?(?:[^\#]*&)?v=|shorts/|embed/|live/)|youtu\.be/)([\w-]{11})#i', $link, $m)) {
+        return ['type' => 'iframe', 'src' => 'https://www.youtube-nocookie.com/embed/' . $m[1] . '?rel=0' . ($auto ? '&autoplay=1' : '')];
+    }
+    if (preg_match('#\.(mp4|webm|mov|m4v)(\?.*)?$#i', $link)) { return ['type' => 'file', 'src' => $link]; }
+    return null;
+}
+/** Attributes of a play button that opens the video in a pop-up player. */
+function pe_video_attr($link) {
+    $v = pe_video_source($link, true);
+    return $v ? ' data-video="' . esc_url($v['src']) . '" data-video-type="' . $v['type'] . '"' : '';
+}
+
+/* The "Video Player" element: these links always give a player, also private Vimeo links and links with extra parameters */
 add_action('init', function () {
-    wp_embed_register_handler('pe_kinescope', '#^https?://(?:www\.)?kinescope\.io/(?:embed/)?([A-Za-z0-9]{8,40})/?(?:\?.*)?$#', function ($m) {
-        return '<iframe src="https://kinescope.io/embed/' . esc_attr($m[1]) . '" width="1280" height="720" title="Video" loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen style="border:0"></iframe>';
+    wp_embed_register_handler('pe_video', '#^https?://(?:www\.|player\.)?(?:kinescope\.io|vimeo\.com)/.+$#i', function ($m) {
+        $v = pe_video_source($m[0]);
+        if (!$v) { return '<a href="' . esc_url($m[0]) . '">' . esc_html($m[0]) . '</a>'; }
+        return '<iframe src="' . esc_url($v['src']) . '" width="1280" height="720" title="Video" loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen style="border:0"></iframe>';
     });
 });
+
+/* "Single Image": with a video link the photo becomes a video cover with a play button */
+add_action('vc_after_init', function () {
+    if (!function_exists('vc_add_param')) { return; }
+    vc_add_param('vc_single_image', ['type' => 'textfield', 'heading' => 'Video link', 'param_name' => 'pe_video', 'weight' => 1, 'admin_label' => true,
+        'description' => 'Optional. Paste a Kinescope, Vimeo or YouTube link (or the address of an MP4 file from Media): the photo gets a play button and opens the video.']);
+});
+add_filter('vc_shortcode_output', function ($out, $obj, $atts, $tag = '') {
+    if ($tag !== 'vc_single_image' || !is_string($out) || empty($atts['pe_video'])) { return $out; }
+    $attr = pe_video_attr($atts['pe_video']);
+    if (!$attr) { return $out; }
+    if (strpos($out, 'pe-video') === false) { $out = preg_replace('#class="wpb_single_image#', 'class="pe-video wpb_single_image', $out, 1); }
+    return preg_replace('#<figure class="#', '<figure role="button" tabindex="0" aria-label="Play video"' . $attr . ' class="', $out, 1);
+}, 10, 4);
 
 /* An empty page starts with "Add element / Add template" at once, without the "Select layout" question */
 add_filter('vc_post_custom_layout_name', function ($name) { return $name === '' ? 'default' : $name; }, 20);

@@ -189,3 +189,8 @@ docs/PROJECT_HISTORY.md этот файл
 - FAQPage в разметке — из вопросов самой страницы.
 - Списки: жирным только то, что выделено (кроме `ul.arrows` / `ul.dots` первой статьи). Стили H4–H6. Видео Kinescope через элемент Video Player.
 - Невыбранное фото (заглушка) посетители не видят.
+
+## Раунд 26 (видео)
+
+- `pe_video_source()` понимает ссылки Kinescope, Vimeo (в том числе приватные `/ID/HASH` и с `?share=…`), YouTube, вставленный код iframe и файлы MP4.
+- Video Player — плеер на странице. Single Image → поле «Video link»: фото становится обложкой с кнопкой Play. Introduction → «Film: video link» для «Watch the film». Открывается всплывающий плеер (`[data-video]` в `js/main.js`).

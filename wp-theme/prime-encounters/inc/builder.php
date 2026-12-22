@@ -232,7 +232,7 @@ function pe_stack_html($a) {
 function pe_sc_extra($tag) {
     $x = [
         'pe_hero' => ['title' => '', 'slides' => ''],
-        'pe_intro' => ['side' => ''],
+        'pe_intro' => ['side' => '', 'video' => ''],
         'pe_travel' => ['photos' => '', 'side' => ''],
         'pe_portfolios' => ['c1' => '', 'c2' => '', 'c3' => ''],
     ];
@@ -290,6 +290,7 @@ add_action('vc_before_init', function () {
     $defs[] = ['name' => 'Introduction', 'base' => 'pe_intro', 'icon' => 'icon-wpb-layer-shape-text',
         'description' => 'Photo, lead text and the 4-item accordion.',
         'params' => [pe_vc_text('eyebrow', 'Small heading'), pe_vc_text('title', 'Heading'), pe_vc_text('play', 'Film button label'),
+            ['type' => 'textfield', 'heading' => 'Film: video link', 'param_name' => 'video', 'admin_label' => true, 'description' => 'Kinescope, Vimeo or YouTube link, or the address of an MP4 file from Media. Opens when the play button is pressed.'],
             pe_vc_text('lead', 'Lead sentence', '', 'textarea'), pe_vc_group('pe_intro', 'Accordion', 'Item title', 'Item text'),
             pe_vc_text('button', 'Button label'), pe_vc_image('image', 'Photo'), pe_vc_side()]];
 

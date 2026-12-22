@@ -412,6 +412,31 @@
     mark(); plan();
   })();
 
+  /* ---------- Video pop-up: any element with data-video ---------- */
+  (function () {
+    var box = null, last = null;
+    function close() {
+      if (!box) return;
+      document.removeEventListener('keydown', key); box.remove(); box = null;
+      document.documentElement.classList.remove('has-video');
+      if (last) last.focus({ preventScroll: true });
+    }
+    function key(e) { if (e.key === 'Escape') close(); }
+    function open(el) {
+      close(); last = el;
+      box = document.createElement('div'); box.className = 'vbox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Video');
+      box.innerHTML = '<button class="vbox__x" type="button" aria-label="Close video"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2l16 16M18 2L2 18" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button><div class="vbox__frame"></div>';
+      var file = el.getAttribute('data-video-type') === 'file', v = document.createElement(file ? 'video' : 'iframe');
+      if (file) { v.controls = true; v.autoplay = true; v.playsInline = true; } else { v.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media'; v.allowFullscreen = true; v.title = 'Video'; }
+      v.src = el.getAttribute('data-video'); box.lastChild.appendChild(v);
+      box.addEventListener('click', function (e) { if (e.target === box || e.target.closest('.vbox__x')) close(); });
+      document.body.appendChild(box); document.documentElement.classList.add('has-video');
+      document.addEventListener('keydown', key); box.firstChild.focus({ preventScroll: true });
+    }
+    document.addEventListener('click', function (e) { var el = e.target.closest('[data-video]'); if (el) { e.preventDefault(); open(el); } });
+    document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('figure[data-video]')) { e.preventDefault(); open(e.target); } });
+  })();
+
   /* ---------- Cookie notice ---------- */
   (function () {
     var box = $('[data-cookie]'); if (!box) return;

@@ -37,7 +37,7 @@ function pe_sc_pe_intro($atts = [], $content = '') {
           <div class="framed__img" data-parallax>
             <img src="<?php echo esc_url(pe_img_src($a['image'], 'intro.webp')); ?>" alt="A quiet evening in the lounge" loading="lazy" width="900" height="900" <?php echo pe_img_srcset($a['image'], 'intro', '(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px'); ?> decoding="async">
             <span class="framed__shade"></span>
-            <button class="play" type="button" aria-label="Watch the film"><span class="play__btn"><svg class="i-play" viewBox="0 0 10.26 12.54" aria-hidden="true"><path d="M.57.57l9.12 5.7-9.12 5.7z" fill="none" stroke="currentColor" stroke-width=".7" stroke-linejoin="round"/></svg></span><span class="play__label"><?php echo pe_t($a['play']); ?></span></button>
+            <button class="play" type="button" aria-label="Watch the film"<?php echo pe_video_attr($a['video']); ?>><span class="play__btn"><svg class="i-play" viewBox="0 0 10.26 12.54" aria-hidden="true"><path d="M.57.57l9.12 5.7-9.12 5.7z" fill="none" stroke="currentColor" stroke-width=".7" stroke-linejoin="round"/></svg></span><span class="play__label"><?php echo pe_t($a['play']); ?></span></button>
           </div>
         </div>
       </div>
