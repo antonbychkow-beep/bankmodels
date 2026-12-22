@@ -9,3 +9,15 @@
 .not-found .btn { margin-top: 32px; }
 .prose img, .prose figure { max-width: 100%; height: auto; }
 .prose .alignleft, .prose .alignright { max-width: 50%; }
+
+/* WPBakery wrappers must not change the design of the home page */
+.page-home .vc_row, .page-home .wpb_row { margin-left: 0; margin-right: 0; margin-bottom: 0; }
+.page-home .vc_column_container > .vc_column-inner { padding-left: 0; padding-right: 0; }
+.page-home .wpb_wrapper, .page-home .wpb_content_element { margin-bottom: 0; }
+.page-home .vc_row.vc_row-fluid > .wpb_column { float: none; width: 100%; }
+/* rows used inside articles and legal pages */
+.prose .wpb_content_element, .legal .wpb_content_element { margin-bottom: 0; }
+.prose .vc_row, .legal .vc_row { margin-bottom: 0; }
+.prose .wpb_single_image img, .legal .wpb_single_image img { max-width: 100%; height: auto; }
+/* the hero is wrapped by WPBakery now, so ".hero + .section" no longer matches */
+.page-home #introduction { padding-top: var(--gap); }

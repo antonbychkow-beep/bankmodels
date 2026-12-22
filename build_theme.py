@@ -70,6 +70,14 @@ footer_html = footer_html.replace('>info@primeencounters.com</a>', '><?php echo 
 footer_html = footer_html.replace('https://x.com/Bankmodels1', "<?php echo esc_url(pe_setting('x')); ?>")
 footer_html = footer_html.replace('https://www.pinterest.co.uk/bankmodelsagency/', "<?php echo esc_url(pe_setting('pinterest')); ?>")
 footer_html = re.sub(r'© 20\d\d', '© <?php echo esc_html(max(2027, (int) gmdate(\'Y\'))); ?>', footer_html)
+# editable footer texts (Settings > Prime Encounters)
+for old, key in (("GET THE&nbsp;NEWS", "f_news_title"), ("BE&nbsp;THE&nbsp;FIRST TO&nbsp;RECEIVE THE&nbsp;NEWS", "f_news_sub"), ("EXCLUSIVE &amp; DISCREET", "f_about_title"),
+                 ("GET IN&nbsp;TOUCH", "f_touch_title"), ("PRIVATE ENQUIRY", "f_touch_btn")):
+    assert footer_html.count(">" + old + "<") >= 1, old
+    footer_html = footer_html.replace(">" + old + "<", ">" + "<?php echo esc_html(pe_setting('%s')); ?>" % key + "<", 1)
+m = re.search(r'(<div class="footer-about">.*?<p>)(.*?)(</p>)', footer_html, re.S)
+assert m
+footer_html = footer_html[:m.start(2)] + "<?php echo esc_html(pe_setting('f_about_text')); ?>" + footer_html[m.end(2):]
 # honeypot in the newsletter form
 footer_html = footer_html.replace('<div class="newsletter__fields">', '<input class="pe-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">\n        <div class="newsletter__fields">')
 write("footer.php", "</main>\n" + footer_html + "<?php wp_footer(); ?>\n</body>\n</html>\n")
@@ -285,3 +293,6 @@ man = json.loads(read("site.webmanifest"))
 man.update({"name": "Prime Encounters — Elite Introductions Worldwide", "short_name": "Prime Encounters", "start_url": "/"})
 (icons / "site.webmanifest").write_text(json.dumps(man, indent=1))
 print("theme generated in", T)
+
+import subprocess, sys
+subprocess.run([sys.executable, str(ROOT / "build_builder.py")], check=True)

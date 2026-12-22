@@ -67,7 +67,7 @@ function pe_install() {
     if ($sample && $sample->post_name === 'sample-page') { wp_delete_post(2, true); }
 
     // Pages
-    $home     = pe_make_page('Home', 'home');
+    $home     = pe_make_page('Home', 'home', function_exists('pe_default_home') ? pe_default_home() : '');
     $articles = pe_make_page('Articles', 'articles', '', '', 'Stories, city guides and client experiences from Prime Encounters, the elite international introductions agency.');
     $privacy = pe_make_page('Privacy Policy', 'privacy-policy', pe_content('privacy-policy.html'), 'Last updated: July 2026',
         'How Prime Encounters collects, uses, stores and protects your personal information — GDPR compliant, discreet and transparent.');

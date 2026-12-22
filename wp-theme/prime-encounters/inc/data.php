@@ -1,18 +1,6 @@
 <?php
 if (!defined('ABSPATH')) { exit; }
 
-/* FAQ shown on the home page and on article pages. Also used for FAQPage structured data. */
-function pe_faq_items() {
-    return [
-        ['How do I make a request?', 'Pictures can only be shared after you complete a verification and present your meeting request. If you are already a client of another trusted agency.'],
-        ['Is it confidential?', 'Absolutely. Your details are never shared and all correspondence is deleted on request.'],
-        ['Which cities do you cover?', 'London, Dubai, Paris, Milan, New York, Monaco and many more — and we arrange travel anywhere in the world.'],
-        ['How long does it take?', 'Usually we reply within a few hours and arrange an introduction within one to three days.'],
-        ['Can I travel together?', 'Yes, our Elite Travel Companion service is designed exactly for business trips and holidays.'],
-        ['What about payment?', 'Our manager will explain the rates and payment options personally after verification.'],
-    ];
-}
-
 /* Default hero slides: theme images. Replace them in Settings > Prime Encounters. */
 function pe_default_hero() {
     return [
@@ -32,6 +20,12 @@ function pe_settings() {
         'substack'       => 'https://bankmodelsagency.substack.com/',
         'home_title'     => 'Elite Introductions & Travel Companion — Prime Encounters',
         'home_desc'      => 'Elite international introductions and discreet travel companions in Dubai, London, New York, Milan and worldwide. Verified, private portfolios.',
+        'f_news_title'   => 'GET THE NEWS',
+        'f_news_sub'     => 'BE THE FIRST TO RECEIVE THE NEWS',
+        'f_about_title'  => 'EXCLUSIVE & DISCREET',
+        'f_about_text'   => 'Prime Encounters is a luxury introductions agency offering elite companionship and discreet connections worldwide.',
+        'f_touch_title'  => 'GET IN TOUCH',
+        'f_touch_btn'    => 'PRIVATE ENQUIRY',
         'og_image'       => 0,
         'hero'           => [],
     ];

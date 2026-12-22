@@ -16,6 +16,8 @@ function pe_sanitize_settings($in) {
     $out['home_title'] = sanitize_text_field($in['home_title'] ?? '');
     $out['home_desc']  = sanitize_textarea_field($in['home_desc'] ?? '');
     $out['og_image']   = absint($in['og_image'] ?? 0);
+    foreach (['f_news_title', 'f_news_sub', 'f_about_title', 'f_touch_title', 'f_touch_btn'] as $k) { $out[$k] = sanitize_text_field($in[$k] ?? ''); }
+    $out['f_about_text'] = sanitize_textarea_field($in['f_about_text'] ?? '');
     $out['hero'] = [];
     for ($i = 0; $i < 4; $i++) {
         $h = $in['hero'][$i] ?? [];
@@ -92,6 +94,17 @@ function pe_options_page() {
                 <tr><th><label for="pe_<?php echo esc_attr($k); ?>"><?php echo esc_html($label); ?></label></th>
                     <td><input id="pe_<?php echo esc_attr($k); ?>" class="regular-text" type="url" name="pe_settings[<?php echo esc_attr($k); ?>]" value="<?php echo esc_attr($s[$k]); ?>"></td></tr>
                 <?php endforeach; ?>
+            </table>
+
+            <h2>Footer texts (all pages)</h2>
+            <p>The home page and the articles are edited in WPBakery (Pages and Posts). These are the texts of the footer that appears on every page. Leave a field empty to use the original text.</p>
+            <table class="form-table" role="presentation">
+                <?php foreach (['f_news_title' => 'Newsletter heading', 'f_news_sub' => 'Newsletter line', 'f_about_title' => 'About heading', 'f_touch_title' => 'Contact heading', 'f_touch_btn' => 'Contact button'] as $k => $label) : ?>
+                <tr><th><label for="pe_<?php echo esc_attr($k); ?>"><?php echo esc_html($label); ?></label></th>
+                    <td><input id="pe_<?php echo esc_attr($k); ?>" class="regular-text" type="text" name="pe_settings[<?php echo esc_attr($k); ?>]" value="<?php echo esc_attr($s[$k]); ?>"></td></tr>
+                <?php endforeach; ?>
+                <tr><th><label for="pe_f_about_text">About text</label></th>
+                    <td><textarea id="pe_f_about_text" class="large-text" rows="3" name="pe_settings[f_about_text]"><?php echo esc_textarea($s['f_about_text']); ?></textarea></td></tr>
             </table>
 
             <h2>Home page SEO</h2>

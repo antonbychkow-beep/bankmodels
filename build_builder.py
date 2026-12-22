@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""Turns the generated home page into WPBakery-ready shortcodes.
+
+Run after build_theme.py. It reads wp-theme/prime-encounters/front-page.php + template-parts,
+extracts every editable text as a shortcode attribute (the current wording stays the default),
+writes inc/builder-render.php (the render functions) and rewrites front-page.php so that it
+prints the page content (shortcodes) of the Home page.
+The hand-written inc/builder.php registers the elements in WPBakery (vc_map).
+"""
+import re, html, json, pathlib
+
+T = pathlib.Path(__file__).parent / "wp-theme" / "prime-encounters"
+NB = "\u00a0"
+
+def plain(s):
+    """HTML text -> plain text for a text field (<br> becomes ' || ')."""
+    s = re.sub(r'<br\s*/?>', ' || ', s)
+    return html.unescape(s).strip()
+
+def rich(s):
+    return s.replace('&nbsp;', NB).strip()
+
+def sub_all(src, pattern, repl, minimum=1, flags=re.S):
+    out, n = re.subn(pattern, repl, src, flags=flags)
+    assert n >= minimum, ("pattern not found", pattern[:70])
+    return out
+
+def phpq(v):
+    return json.dumps(v, ensure_ascii=False)
+
+front = (T / "front-page.php").read_text()
+contact = (T / "template-parts/contact.php").read_text()
+faq = (T / "template-parts/faq.php").read_text()
+
+def section(src, cls):
+    m = re.search(r'<section class="' + cls + r'"[^>]*>.*?</section>', src, re.S)
+    assert m, cls
+    return m.group(0)
+
+funcs = []     # (tag, php function source)
+defaults = {}  # tag -> {attr: default}
+items_defaults = {}
+
+def echo_t(key):
+    return "<?php echo pe_t($a['%s']); ?>" % key
+
+def acc_loop():
+    return ("<?php foreach ($items as $i => $it) : $open = ($i === 0); ?>\n"
+            "          <div class=\"acc__item<?php echo $open ? ' is-open' : ''; ?>\"><button class=\"acc__head\" type=\"button\" aria-expanded=\"<?php echo $open ? 'true' : 'false'; ?>\"><span class=\"acc__num\"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class=\"acc__title\"><?php echo pe_t($it['title']); ?></span><span class=\"acc__line\"></span><span class=\"acc__dot\"></span></button><div class=\"acc__body\"><div><p><?php echo pe_t($it['text']); ?></p></div></div></div>\n"
+            "<?php endforeach; ?>")
+
+ACC_RE = r'<div class="acc__item[^"]*">\s*<button class="acc__head"[^>]*><span class="acc__num">\d+</span><span class="acc__title">(.*?)</span>.*?<div class="acc__body"><div><p>(.*?)</p></div></div>\s*</div>'
+
+def take_items(sec):
+    its = [{"title": plain(t), "text": plain(x)} for t, x in re.findall(ACC_RE, sec, re.S)]
+    assert its
+    first = re.search(ACC_RE, sec, re.S)
+    start = sec.rfind('<div class="acc__item', 0, first.start() + 5)
+    # everything from the first item to the end of the last item
+    last = list(re.finditer(ACC_RE, sec, re.S))[-1]
+    return its, sec[:first.start()] + acc_loop() + sec[last.end():]
+
+def image_fix(sec, name, key):
+    sec = sec_re(sec, r'src="<\?php echo esc_url\(PE_URI\); \?>/assets/img/%s\.webp"' % name,
+                 'src="<?php echo esc_url(pe_img_src($a[\'%s\'], \'%s.webp\')); ?>"' % (key, name))
+    sec = sec_re(sec, r'srcset="[^"]*" sizes="([^"]*)"',
+                 lambda m: "<?php echo pe_img_srcset($a['%s'], '%s', '%s'); ?>" % (key, name, m.group(1)))
+    return sec
+
+def sec_re(s, pat, repl):
+    out, n = re.subn(pat, repl, s, count=1, flags=re.S)
+    assert n == 1, pat[:60]
+    return out
+
+def make(tag, body, attrs, items=None, content=None):
+    """body = PHP/HTML template that uses $a / $items / $content"""
+    pre = "    $a = shortcode_atts(pe_sc_defaults('%s'), $atts, '%s');\n" % (tag, tag)
+    if items is not None:
+        pre += "    $items = pe_items($a['items'], pe_sc_items_default('%s'));\n" % tag
+    if content is not None:
+        pre += "    $content = trim((string) $content) !== '' ? $content : pe_sc_content_default('%s');\n" % tag
+    funcs.append("function pe_sc_%s($atts = [], $content = '') {\n%s    ob_start(); ?>\n%s\n<?php\n    return ob_get_clean();\n}\nadd_shortcode('%s', 'pe_sc_%s');\n" % (tag, pre, body, tag, tag))
+    defaults[tag] = attrs
+    if items is not None:
+        items_defaults[tag] = items
+    if content is not None:
+        defaults.setdefault("_content", {})[tag] = content
+
+# ------------------------------------------------------------------ hero
+s = section(front, 'hero')
+tag_default = plain(re.search(r'<span class="brandmark__tag">(.*?)</span>', s).group(1))
+s = sec_re(s, r'<span class="brandmark__tag">.*?</span>', '<span class="brandmark__tag">' + echo_t('tagline') + '</span>')
+make('pe_hero', s, {'tagline': tag_default})
+
+# ------------------------------------------------------------------ introduction
+s = section(front, 'section intro')
+a = {}
+a['eyebrow'] = plain(re.search(r'<p class="eyebrow" data-reveal>(.*?)</p>', s).group(1))
+a['title'] = plain(re.search(r'<h2 class="h-display[^"]*" data-reveal>(.*?)</h2>', s).group(1))
+a['play'] = plain(re.search(r'<span class="play__label">(.*?)</span>', s).group(1))
+a['lead'] = plain(re.search(r'<p class="lead" data-reveal>(.*?)</p>', s).group(1))
+a['button'] = plain(re.search(r'<a class="btn btn--outline btn--block" href="#contact" data-reveal><span>(.*?)</span>', s).group(1))
+a['image'] = ''
+s = sub_all(s, r'<p class="eyebrow" data-reveal>.*?</p>', '<p class="eyebrow" data-reveal>' + echo_t('eyebrow') + '</p>', 2)
+s = sub_all(s, r'(<h2 class="h-display[^"]*" data-reveal>).*?</h2>', lambda m: m.group(1) + echo_t('title') + '</h2>', 2)
+s = sec_re(s, r'<span class="play__label">.*?</span>', '<span class="play__label">' + echo_t('play') + '</span>')
+s = sec_re(s, r'<p class="lead" data-reveal>.*?</p>', '<p class="lead" data-reveal>' + echo_t('lead') + '</p>')
+s = sec_re(s, r'(<a class="btn btn--outline btn--block" href="#contact" data-reveal><span>).*?(</span>)', lambda m: m.group(1) + echo_t('button') + m.group(2))
+its, s = take_items(s)
+s = image_fix(s, 'intro', 'image')
+a['items'] = ''
+make('pe_intro', s, a, items=its)
+
+# ------------------------------------------------------------------ travel
+s = section(front, 'section travel')
+a = {}
+a['eyebrow'] = plain(re.search(r'<p class="eyebrow" data-reveal>(.*?)</p>', s).group(1))
+a['title'] = plain(re.search(r'<h2 class="h-display[^"]*" data-reveal>(.*?)</h2>', s).group(1))
+a['lead'] = plain(re.search(r'<p class="lead" data-reveal>(.*?)</p>', s).group(1))
+a['button'] = plain(re.search(r'<a class="btn btn--outline btn--block" href="#contact" data-reveal><span>(.*?)</span>', s).group(1))
+s = sec_re(s, r'<p class="eyebrow" data-reveal>.*?</p>', '<p class="eyebrow" data-reveal>' + echo_t('eyebrow') + '</p>')
+s = sec_re(s, r'(<h2 class="h-display[^"]*" data-reveal>).*?</h2>', lambda m: m.group(1) + echo_t('title') + '</h2>')
+s = sec_re(s, r'<p class="lead" data-reveal>.*?</p>', '<p class="lead" data-reveal>' + echo_t('lead') + '</p>')
+s = sec_re(s, r'(<a class="btn btn--outline btn--block" href="#contact" data-reveal><span>).*?(</span>)', lambda m: m.group(1) + echo_t('button') + m.group(2))
+its, s = take_items(s)
+a['items'] = ''
+make('pe_travel', s, a, items=its)
+
+# ------------------------------------------------------------------ portfolios
+s = section(front, 'section portfolios')
+a = {}
+a['eyebrow'] = plain(re.search(r'<p class="eyebrow" data-reveal>(.*?)</p>', s).group(1))
+a['title'] = plain(re.search(r'<h2 class="h-display[^"]*" data-reveal>(.*?)</h2>', s).group(1))
+a['private'] = plain(re.search(r'<span class="lock__label">(.*?)</span>', s).group(1))
+a['note'] = plain(re.search(r'<p class="note" data-reveal>(.*?)</p>', s).group(1))
+a['button'] = plain(re.search(r'<a class="btn btn--gold btn--block btn--shine" href="#contact" data-reveal>.*?<span>(.*?)</span></a>', s, re.S).group(1))
+pt = re.search(r'<div class="port-text" data-reveal>\s*(.*?)\s*</div>', s, re.S)
+port_content = rich(re.sub(r'\n\s*', '\n', pt.group(1)))
+port_content = port_content.replace('<?php echo esc_url(pe_articles_url()); ?>', '/articles/')
+s = sec_re(s, r'<p class="eyebrow" data-reveal>.*?</p>', '<p class="eyebrow" data-reveal>' + echo_t('eyebrow') + '</p>')
+s = sec_re(s, r'(<h2 class="h-display[^"]*" data-reveal>).*?</h2>', lambda m: m.group(1) + echo_t('title') + '</h2>')
+s = sec_re(s, r'(<div class="port-text" data-reveal>).*?(</div>)', lambda m: m.group(1) + "\n          <?php echo pe_rich($content); ?>\n        " + m.group(2))
+s = sub_all(s, r'<span class="lock__label">.*?</span>', '<span class="lock__label">' + echo_t('private') + '</span>', 2)
+s = sec_re(s, r'<p class="note" data-reveal>.*?</p>', '<p class="note" data-reveal>' + echo_t('note') + '</p>')
+s = sec_re(s, r'(<a class="btn btn--gold btn--block btn--shine" href="#contact" data-reveal>.*?<span>).*?(</span></a>)', lambda m: m.group(1) + echo_t('button') + m.group(2))
+make('pe_portfolios', s, a, content=port_content)
+
+# ------------------------------------------------------------------ contact
+s = contact
+a = {}
+a['title'] = plain(re.search(r'<h2 class="h-display h-display--sm contact__title">(.*?)</h2>', s).group(1))
+labels = re.findall(r'<span>([^<]*)</span><i></i>', s)
+assert len(labels) == 4, labels
+for k, l in zip(['label_name', 'label_email', 'label_phone', 'label_message'], labels):
+    a[k] = plain(l)
+a['button'] = plain(re.search(r'<button class="btn btn--gold btn--shine contact__btn" type="submit"><span>(.*?)</span>', s).group(1))
+a['image'] = ''
+s = sec_re(s, r'(<h2 class="h-display h-display--sm contact__title">).*?</h2>', lambda m: m.group(1) + echo_t('title') + '</h2>')
+for k, l in zip(['label_name', 'label_email', 'label_phone', 'label_message'], labels):
+    s = sec_re(s, r'<span>' + re.escape(l) + r'</span><i></i>', '<span>' + echo_t(k) + '</span><i></i>')
+s = sec_re(s, r'(<button class="btn btn--gold btn--shine contact__btn" type="submit"><span>).*?(</span>)', lambda m: m.group(1) + echo_t('button') + m.group(2))
+s = image_fix(s, 'contact', 'image')
+make('pe_contact', s, a)
+
+# ------------------------------------------------------------------ faq
+s = faq
+a = {}
+a['eyebrow'] = plain(re.search(r'<p class="eyebrow" data-reveal>(.*?)</p>', s).group(1))
+a['title'] = plain(re.search(r'<h2 class="h-display[^"]*" data-reveal>(.*?)</h2>', s).group(1))
+a['text'] = plain(re.search(r'<p class="body-text" data-reveal>(.*?)</p>', s).group(1))
+a['button'] = plain(re.search(r'data-reveal><span>(MORE[^<]*)</span>', s).group(1))
+a['image'] = ''
+s = sec_re(s, r'<p class="eyebrow" data-reveal>.*?</p>', '<p class="eyebrow" data-reveal>' + echo_t('eyebrow') + '</p>')
+s = sec_re(s, r'(<h2 class="h-display[^"]*" data-reveal>).*?</h2>', lambda m: m.group(1) + echo_t('title') + '</h2>')
+s = sec_re(s, r'<p class="body-text" data-reveal>.*?</p>', '<p class="body-text" data-reveal>' + echo_t('text') + '</p>')
+s = sec_re(s, r'(data-reveal><span>)MORE[^<]*(</span>)', lambda m: m.group(1) + echo_t('button') + m.group(2))
+s = sec_re(s, r'<\?php foreach \(pe_faq_items\(\) as \$i => \$f\) : \$open = \(\$i === 0\); \?>.*?<\?php endforeach; \?>',
+           "<?php foreach ($items as $i => $it) : $open = ($i === 0); ?>\n          <div class=\"acc__item<?php echo $open ? ' is-open' : ''; ?>\"><button class=\"acc__head\" type=\"button\" aria-expanded=\"<?php echo $open ? 'true' : 'false'; ?>\"><span class=\"acc__num\"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class=\"acc__title\"><?php echo pe_t($it['title']); ?></span><span class=\"acc__line\"></span><span class=\"acc__dot\"></span></button><div class=\"acc__body\"><div><p><?php echo pe_t($it['text']); ?></p></div></div></div>\n<?php endforeach; ?>")
+s = image_fix(s, 'faq', 'image')
+faq_items = json.load(open(pathlib.Path(__file__).parent / 'faq-defaults.json'))
+a['items'] = ''
+make('pe_faq', s, a, items=faq_items)
+
+# ------------------------------------------------------------------ articles
+s = section(front, 'section articles-home')
+a = {}
+a['eyebrow'] = plain(re.search(r'<p class="eyebrow" data-reveal>(.*?)</p>', s).group(1))
+a['title'] = plain(re.search(r'<h2 class="h-display[^"]*" data-reveal>(.*?)</h2>', s).group(1))
+a['text'] = plain(re.search(r'<p class="body-text" data-reveal>(.*?)</p>', s).group(1))
+a['link'] = plain(re.search(r'<a class="link link--all".*?data-reveal><span>(.*?)</span>', s, re.S).group(1))
+a['count'] = '6'
+s = sec_re(s, r'<p class="eyebrow" data-reveal>.*?</p>', '<p class="eyebrow" data-reveal>' + echo_t('eyebrow') + '</p>')
+s = sec_re(s, r'(<h2 class="h-display[^"]*" data-reveal>).*?</h2>', lambda m: m.group(1) + echo_t('title') + '</h2>')
+s = sec_re(s, r'<p class="body-text" data-reveal>.*?</p>', '<p class="body-text" data-reveal>' + echo_t('text') + '</p>')
+s = sec_re(s, r'(<a class="link link--all".*?data-reveal><span>).*?(</span>)', lambda m: m.group(1) + echo_t('link') + m.group(2))
+s = sec_re(s, r"'posts_per_page' => 6", "'posts_per_page' => max(1, min(12, (int) $a['count']))")
+make('pe_articles', s, a)
+
+# ------------------------------------------------------------------ write files
+out = ["<?php\n/* GENERATED by build_builder.py — do not edit by hand. Render functions of the home-page elements. */\nif (!defined('ABSPATH')) { exit; }\n"]
+out += funcs
+content_defaults = defaults.pop("_content")
+out.append("function pe_sc_defaults($tag) {\n    static $d = null;\n    if ($d === null) { $d = json_decode(%s, true); }\n    return $d[$tag] ?? [];\n}\n" % phpq(json.dumps(defaults, ensure_ascii=False)))
+out.append("function pe_sc_items_default($tag) {\n    static $d = null;\n    if ($d === null) { $d = json_decode(%s, true); }\n    return $d[$tag] ?? [];\n}\n" % phpq(json.dumps(items_defaults, ensure_ascii=False)))
+out.append("function pe_sc_content_default($tag) {\n    static $d = null;\n    if ($d === null) { $d = json_decode(%s, true); }\n    return $d[$tag] ?? '';\n}\n" % phpq(json.dumps(content_defaults, ensure_ascii=False)))
+(T / "inc/builder-render.php").write_text("\n".join(out))
+(T / "front-page.php").write_text("<?php get_header(); ?>\n<?php\nwhile (have_posts()) : the_post();\n    $pe_c = get_the_content();\n    echo apply_filters('the_content', trim($pe_c) !== '' ? $pe_c : pe_default_home());\nendwhile;\n?>\n<?php get_footer(); ?>\n")
+print("builder:", ", ".join(defaults), "| items:", {k: len(v) for k, v in items_defaults.items()})

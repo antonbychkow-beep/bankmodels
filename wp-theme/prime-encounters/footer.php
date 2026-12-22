@@ -4,8 +4,8 @@
   <div class="footer-body">
     <div class="container">
       <form class="newsletter" data-form="subscribe" novalidate>
-        <h2 class="newsletter__title">GET THE&nbsp;NEWS</h2>
-        <p class="newsletter__sub">BE&nbsp;THE&nbsp;FIRST TO&nbsp;RECEIVE THE&nbsp;NEWS</p>
+        <h2 class="newsletter__title"><?php echo esc_html(pe_setting('f_news_title')); ?></h2>
+        <p class="newsletter__sub"><?php echo esc_html(pe_setting('f_news_sub')); ?></p>
         <input class="pe-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="newsletter__fields">
           <label class="nl-field"><span class="sr">Your&nbsp;Name</span><input type="text" name="name" placeholder="Your Name" autocomplete="name"></label>
@@ -28,12 +28,12 @@
           </div>
         </div>
         <div class="footer-about">
-          <h3>EXCLUSIVE &amp; DISCREET</h3>
-          <p>Prime Encounters is&nbsp;a&nbsp;luxury introductions agency offering elite companionship and&nbsp;discreet connections worldwide.</p>
+          <h3><?php echo esc_html(pe_setting('f_about_title')); ?></h3>
+          <p><?php echo esc_html(pe_setting('f_about_text')); ?></p>
         </div>
         <div class="footer-touch">
-          <h3>GET IN&nbsp;TOUCH</h3>
-          <a class="btn btn--gold btn--shine" href="<?php echo esc_url(home_url('/#contact')); ?>"><span>PRIVATE ENQUIRY</span><svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></a>
+          <h3><?php echo esc_html(pe_setting('f_touch_title')); ?></h3>
+          <a class="btn btn--gold btn--shine" href="<?php echo esc_url(home_url('/#contact')); ?>"><span><?php echo esc_html(pe_setting('f_touch_btn')); ?></span><svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></a>
           <a class="footer-mail" href="mailto:<?php echo esc_attr(pe_setting('email')); ?>"><?php echo esc_html(pe_setting('email')); ?></a>
         </div>
       </div>
