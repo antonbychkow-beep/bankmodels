@@ -45,6 +45,10 @@
     </div>
   </div>
 </footer>
+<div class="cookie" role="dialog" aria-live="polite" aria-label="Cookie notice" data-cookie hidden>
+  <p class="cookie__text">We&nbsp;use only the&nbsp;cookies needed to&nbsp;run this&nbsp;website. With&nbsp;your&nbsp;consent we&nbsp;may also use anonymous analytics to&nbsp;improve it. See our <a href="<?php echo esc_url(home_url('/cookie-policy/')); ?>">Cookie Policy</a>.</p>
+  <div class="cookie__btns"><button class="cookie__btn cookie__btn--ghost" type="button" data-cookie-no>Decline</button><button class="cookie__btn" type="button" data-cookie-yes>Accept</button></div>
+</div>
 
 <button class="to-top" type="button" aria-label="Back to top" data-to-top><svg viewBox="0 0 10 24" aria-hidden="true"><path d="M5 23V1M.8 5.6L5 1l4.2 4.6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
 <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true" data-modal>

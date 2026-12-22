@@ -1,4 +1,4 @@
-/* Bankmodels — interactions & motion. Vanilla JS, no dependencies. */
+/* Prime Encounters — interactions & motion. Vanilla JS, no dependencies. */
 (function () {
   'use strict';
   var doc = document.documentElement;
@@ -410,5 +410,22 @@
       if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1));
     }, { passive: true });
     mark(); plan();
+  })();
+
+  /* ---------- Cookie notice ---------- */
+  (function () {
+    var box = $('[data-cookie]'); if (!box) return;
+    var KEY = 'pe-cookie-consent', saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) {}
+    window.PE_CONSENT = saved;
+    if (saved) return;
+    setTimeout(function () { box.hidden = false; }, 1200);
+    function choose(v) {
+      try { localStorage.setItem(KEY, v); } catch (e) {}
+      window.PE_CONSENT = v; box.hidden = true;
+      document.dispatchEvent(new CustomEvent('pe:consent', { detail: v }));
+    }
+    $('[data-cookie-yes]', box).addEventListener('click', function () { choose('accepted'); });
+    $('[data-cookie-no]', box).addEventListener('click', function () { choose('declined'); });
   })();
 })();

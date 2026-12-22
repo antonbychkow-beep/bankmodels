@@ -16,13 +16,7 @@ add_filter('language_attributes', function ($out) {
 
 /* Styles and scripts */
 add_action('wp_enqueue_scripts', function () {
-    wp_enqueue_style(
-        'pe-fonts',
-        'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Montserrat:wght@400;500;600&display=swap',
-        [],
-        null
-    );
-    wp_enqueue_style('pe-style', PE_URI . '/css/style.css', ['pe-fonts'], filemtime(PE_DIR . '/css/style.css'));
+    wp_enqueue_style('pe-style', PE_URI . '/css/style.css', [], filemtime(PE_DIR . '/css/style.css'));
     wp_enqueue_style('pe-wp', PE_URI . '/css/wp.css', ['pe-style'], filemtime(PE_DIR . '/css/wp.css'));
     wp_enqueue_script('pe-main', PE_URI . '/js/main.js', [], filemtime(PE_DIR . '/js/main.js'), ['in_footer' => true, 'strategy' => 'defer']);
     wp_add_inline_script('pe-main', 'window.PE=' . wp_json_encode(['ajax' => admin_url('admin-ajax.php')]) . ';', 'before');
@@ -35,14 +29,13 @@ add_action('wp_enqueue_scripts', function () {
 }, 20);
 
 
-/* Fonts preconnect */
-add_filter('wp_resource_hints', function ($urls, $type) {
-    if ($type === 'preconnect') {
-        $urls[] = 'https://fonts.googleapis.com';
-        $urls[] = ['href' => 'https://fonts.gstatic.com', 'crossorigin' => 'anonymous'];
+/* Fonts are hosted in the theme (no requests to Google): preload the two main files */
+add_action('wp_head', function () {
+    foreach (['montserrat-normal-400-latin', 'cormorantgaramond-normal-400-latin'] as $f) {
+        echo '<link rel="preload" href="' . esc_url(PE_URI . '/assets/fonts/' . $f . '.woff2') . '" as="font" type="font/woff2" crossorigin>' . "
+";
     }
-    return $urls;
-}, 10, 2);
+}, 1);
 
 /* Body classes used by the stylesheet */
 add_filter('body_class', function ($classes) {
