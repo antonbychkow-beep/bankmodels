@@ -1,7 +1,13 @@
-# Bankmodels — static markup
+# Prime Encounters
+
+Live site: https://primeencounters.com/ (WordPress, custom theme in `wp-theme/prime-encounters/`).
+**Start with [`docs/HANDOVER.md`](docs/HANDOVER.md)**: current state, deployment, access, open tasks. History: [`docs/PROJECT_HISTORY.md`](docs/PROJECT_HISTORY.md).
+
+Below: the original static markup the theme is built from.
+
+## Static markup
 
 Static HTML/CSS/JS for **bankmodels.com**: mobile first (390 px design) with a desktop version.
-Next step: convert to a custom WordPress theme, with no page builder.
 
 ## Pages
 | File | Page |
