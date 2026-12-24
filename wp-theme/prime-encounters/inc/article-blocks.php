@@ -19,10 +19,10 @@ function pe_ab_rows($raw, $keys) {
 }
 function pe_ab_p($s) { return nl2br(pe_t($s)); }
 function pe_ab_h($s, $class = 'ab__title') { return trim((string) $s) === '' ? '' : '<h3 class="' . $class . '">' . pe_t($s) . '</h3>'; }
-function pe_ab_img($id, $class, $sizes = '(max-width: 767px) 92vw, 850px') {
+function pe_ab_img($id, $class, $sizes = '(max-width: 767px) 92vw, 850px', $phone = 0) {
     $id = (int) $id;
     $img = $id ? wp_get_attachment_image($id, 'large', false, ['sizes' => $sizes, 'loading' => 'lazy', 'decoding' => 'async']) : '';
-    if ($img) { return '<span class="ab-img ' . $class . '">' . $img . '</span>'; }
+    if ($img) { return '<span' . ($class === 'ab-img--own' ? pe_ratio_style($img) : '') . ' class="ab-img ' . $class . '">' . pe_phone_picture($img, $phone) . '</span>'; }
     return pe_ab_editing() ? '<span class="ab-img ab-img--empty ' . $class . '">Choose a photo</span>' : '';
 }
 /** Value of a link field ("url:...|title:...|target:...") as [url, title, target]. */
@@ -108,7 +108,7 @@ function pe_ab_html($name, $a, $content) {
             $o = '<div class="ab-person">' . pe_ab_img($g('image'), 'ab-img--round', '160px') . '<div>' . ($g('role') !== '' ? '<p class="ab__label">' . pe_t($g('role')) . '</p>' : '') . pe_ab_h($g('name')) . '<div class="ab__text">' . $rich . '</div></div></div>';
             break;
         case 'photo':
-            $im = pe_ab_img($g('image'), 'ab-img--' . (in_array($g('shape'), ['square', 'wide', 'tall'], true) ? $g('shape') : 'own'));
+            $im = pe_ab_img($g('image'), 'ab-img--' . (in_array($g('shape'), ['square', 'wide', 'tall'], true) ? $g('shape') : 'own'), '(max-width: 767px) 92vw, 850px', $g('image_m'));
             if ($im) { $o = '<figure class="ab-photo">' . $im . ($g('caption') !== '' ? '<figcaption>' . pe_ab_p($g('caption')) . '</figcaption>' : '') . '</figure>'; }
             break;
         case 'gallery':
@@ -117,7 +117,7 @@ function pe_ab_html($name, $a, $content) {
             if ($o) { $o = '<figure class="ab-photo"><div class="ab-gallery ab-gallery--' . $n . '">' . $o . '</div>' . ($g('caption') !== '' ? '<figcaption>' . pe_ab_p($g('caption')) . '</figcaption>' : '') . '</figure>'; }
             break;
         case 'photo_text':
-            $im = pe_ab_img($g('image'), 'ab-img--' . ($g('shape') === 'tall' ? 'tall' : 'square'), '(max-width: 767px) 92vw, 420px');
+            $im = pe_ab_img($g('image'), 'ab-img--' . ($g('shape') === 'tall' ? 'tall' : 'square'), '(max-width: 767px) 92vw, 420px', $g('image_m'));
             if ($im === '' && $g('title') . $rich === '') { break; }
             $mod = $g('side') === 'right' ? 'right' : '';
             $o = '<div class="ab-split">' . $im . '<div>' . pe_ab_h($g('title')) . '<div class="ab__text">' . $rich . '</div>' . pe_ab_button($g('button'), $g('link')) . '</div></div>';
@@ -129,6 +129,7 @@ function pe_ab_html($name, $a, $content) {
         case 'banner':
             if (trim($g('title') . $g('text') . $g('button')) === '') { break; }
             $im = (int) $g('image') ? wp_get_attachment_image((int) $g('image'), 'large', false, ['class' => 'ab-banner__bg', 'loading' => 'lazy', 'sizes' => '(max-width: 767px) 92vw, 850px', 'alt' => '']) : '';
+            $im = pe_phone_picture($im, $g('image_m'));
             $o = '<div class="ab-banner' . ($im ? ' ab-banner--photo' : '') . '">' . $im . '<div>' . pe_ab_h($g('title')) . ($g('text') !== '' ? '<p>' . pe_ab_p($g('text')) . '</p>' : '') . pe_ab_button($g('button'), $g('link')) . '</div></div>';
             break;
         case 'button': $o = pe_ab_button($g('button'), $g('link')); $mod = $g('align') === 'center' ? 'center' : ''; break;
@@ -173,11 +174,11 @@ function pe_ab_map() {
         'accordion' => ['Accordion', 'Headings that open a text when clicked.', [$title, $group('items', 'Items', [$t('title', 'Heading'), $long('text', 'Text')])]],
         'quote' => ['Quote with author', 'Large quote, name, position and a small photo.', [$long('text', 'Quote'), $t('author', 'Name', 'Optional.'), $t('role', 'Position', 'Optional.'), $img('image', 'Photo', 'Optional, shown as a small circle.')]],
         'person' => ['Expert or author', 'Round photo, name, position and a text.', [$img(), $t('name', 'Name'), $t('role', 'Position'), $html]],
-        'photo' => ['Photo with caption', 'One photo with a line of text under it.', [$img(), $t('caption', 'Caption', 'Optional.'), $sel('shape', 'Shape', ['As in the file' => '', 'Square' => 'square', 'Vertical' => 'tall', 'Horizontal' => 'wide'])]],
+        'photo' => ['Photo with caption', 'One photo with a line of text under it.', [$img(), pe_vc_phone(), $t('caption', 'Caption', 'Optional.'), $sel('shape', 'Shape', ['As in the file' => '', 'Square' => 'square', 'Vertical' => 'tall', 'Horizontal' => 'wide'])]],
         'gallery' => ['Photo gallery', 'Several photos in two or three columns.', [$f('attach_images', 'images', 'Photos'), $sel('cols', 'Columns', ['2' => '', '3' => '3']), $sel('shape', 'Shape', $shape), $t('caption', 'Caption', 'Optional.')]],
-        'photo_text' => ['Photo and text', 'Photo on one side, text on the other, optional button.', array_merge([$img(), $sel('side', 'Photo position (computers)', ['Left' => '', 'Right' => 'right']), $sel('shape', 'Photo shape', $shape), $title, $html], $button)],
+        'photo_text' => ['Photo and text', 'Photo on one side, text on the other, optional button.', array_merge([$img(), pe_vc_phone(), $sel('side', 'Photo position (computers)', ['Left' => '', 'Right' => 'right']), $sel('shape', 'Photo shape', $shape), $title, $html], $button)],
         'cards' => ['Cards', 'Two or three cards with a heading, a text and an optional photo.', [$title, $sel('cols', 'Columns', ['2' => '', '3' => '3']), $group('items', 'Cards', [$t('title', 'Heading'), $long('text', 'Text'), $img('image', 'Photo', 'Optional.')])]],
-        'banner' => ['Banner with button', 'Dark banner that invites to the contact form or another page.', array_merge([$t('title', 'Heading'), $long('text', 'Text')], $button, [$img('image', 'Background photo', 'Optional.')])],
+        'banner' => ['Banner with button', 'Dark banner that invites to the contact form or another page.', array_merge([$t('title', 'Heading'), $long('text', 'Text')], $button, [$img('image', 'Background photo', 'Optional.'), pe_vc_phone('image_m', 'Background photo for phones (optional)')])],
         'button' => ['Button', 'One golden button.', array_merge($button, [$sel('align', 'Position', ['Left' => '', 'Center' => 'center'])])],
         'read_also' => ['Read also', 'A link to another article with its photo and title.', [$f('vc_link', 'link', 'Article', 'Press “Select URL” and choose an article.'), $t('label', 'Small label', 'Leave empty for “Read also”.'), $t('title', 'Title', 'Leave empty to use the title of the article.')]],
         'divider' => ['Divider', 'A thin golden line between two parts.', []],

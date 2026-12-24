@@ -243,6 +243,12 @@ for tag in ('pe_intro', 'pe_travel'):
 i = src.index('function pe_sc_pe_intro'); b = '<button class="play" type="button" aria-label="Watch the film">'
 assert b in src[i:]
 src = src[:i] + src[i:].replace(b, b[:-1] + "<?php echo pe_video_attr($a['video']); ?>>", 1)
+# separate photo for phones: every photo of a block is wrapped in <picture>
+for tag in ('pe_contact', 'pe_faq'):
+    src = src.replace("shortcode_atts(pe_sc_defaults('%s')," % tag, "shortcode_atts(pe_sc_defaults('%s') + pe_sc_extra('%s')," % (tag, tag))
+src, n = re.subn(r"<img src=\"<\?php echo esc_url\(pe_img_src\(\$a\['(\w+)'\].*? decoding=\"async\">",
+                 lambda m: "<picture><?php echo pe_phone_source($a['%s_m']); ?>%s</picture>" % (m[1], m[0]), src)
+assert n == 6, n
 assert "pe_hero_html" in src and "pe_hero_count" in src and "pe_stack_html" in src and "pe_stack_count" in src
 R.write_text(src)
 print("builder:", ", ".join(defaults), "| items:", {k: len(v) for k, v in items_defaults.items()})

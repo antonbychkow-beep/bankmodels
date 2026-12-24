@@ -127,11 +127,17 @@ add_action('init', function () {
 /* "Single Image": with a video link the photo becomes a video cover with a play button */
 add_action('vc_after_init', function () {
     if (!function_exists('vc_add_param')) { return; }
+    vc_add_param('vc_single_image', pe_vc_phone('pe_phone', 'Photo for phones (optional)', ['weight' => 2]));
     vc_add_param('vc_single_image', ['type' => 'textfield', 'heading' => 'Video link', 'param_name' => 'pe_video', 'weight' => 1, 'admin_label' => true,
         'description' => 'Optional. Paste a Kinescope, Vimeo or YouTube link (or the address of an MP4 file from Media): the photo gets a play button and opens the video.']);
 });
 add_filter('vc_shortcode_output', function ($out, $obj, $atts, $tag = '') {
-    if ($tag !== 'vc_single_image' || !is_string($out) || empty($atts['pe_video'])) { return $out; }
+    if ($tag !== 'vc_single_image' || !is_string($out)) { return $out; }
+    if (!empty($atts['pe_phone']) && ($src = pe_phone_source($atts['pe_phone']))) {
+        $out = preg_replace_callback('#<img[^>]*>#', function ($m) use ($src) { return '<picture>' . $src . $m[0] . '</picture>'; }, $out, 1);
+    }
+    $out = preg_replace('#<figure class="#', '<figure' . pe_ratio_style($out) . ' class="', $out, 1);
+    if (empty($atts['pe_video'])) { return $out; }
     $attr = pe_video_attr($atts['pe_video']);
     if (!$attr) { return $out; }
     if (strpos($out, 'pe-video') === false) { $out = preg_replace('#class="wpb_single_image#', 'class="pe-video wpb_single_image', $out, 1); }

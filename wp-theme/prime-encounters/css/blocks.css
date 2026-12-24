@@ -129,3 +129,13 @@
   .ab-banner { padding: 64px 40px; }
   .ab--lead p { font-size: 34px; }
 }
+
+/* photos fit the screen on computers */
+@media (min-width: 768px) {
+  .ab .ab-photo > .ab-img--own { width: min(100%, calc(var(--pa) * var(--r, 1))); margin: 0 auto; }
+  .ab .ab-photo > .ab-img--own.ab-img--empty { width: 100%; }
+  .ab .ab-photo > .ab-img--square { max-width: var(--pa); margin: 0 auto; }
+  .ab .ab-photo > .ab-img--tall { max-width: calc(var(--pa) * .75); margin: 0 auto; }
+  .ab .ab-photo:not(:has(.ab-gallery)) figcaption { text-align: center; }
+  .ab-split > .ab-img--tall { max-width: calc(var(--pa) * .75); }
+}

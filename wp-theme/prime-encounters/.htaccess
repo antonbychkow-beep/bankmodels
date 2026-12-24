@@ -1,0 +1,16 @@
+# Long browser cache for the files of the theme only (names carry a version, so updates are seen at once)
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType text/css "access plus 1 year"
+ExpiresByType text/javascript "access plus 1 year"
+ExpiresByType application/javascript "access plus 1 year"
+ExpiresByType application/x-javascript "access plus 1 year"
+ExpiresByType font/woff2 "access plus 1 year"
+ExpiresByType image/webp "access plus 1 year"
+ExpiresByType image/svg+xml "access plus 1 year"
+</IfModule>
+<IfModule mod_headers.c>
+<FilesMatch "\.(css|js|woff2|webp|svg)$">
+Header set Cache-Control "public, max-age=31536000"
+</FilesMatch>
+</IfModule>

@@ -46,6 +46,25 @@ function pe_img_src($id, $file) {
     if ($id && ($u = wp_get_attachment_image_url($id, 'large'))) { return $u; }
     return PE_URI . '/assets/img/' . $file;
 }
+/** <source> of a separate photo for phones (empty = the same photo everywhere). */
+function pe_phone_source($id) {
+    $u = (int) $id ? wp_get_attachment_image_url((int) $id, 'large') : '';
+    if (!$u) { return ''; }
+    return '<source media="(max-width: 767px)" srcset="' . esc_attr(wp_get_attachment_image_srcset((int) $id, 'large') ?: $u) . '" sizes="96vw">';
+}
+/** Inline style with the proportions of a photo: its size on computers is known before it is loaded. */
+function pe_ratio_style($img) {
+    return preg_match('/\swidth="(\d+)"/', $img, $w) && preg_match('/\sheight="(\d+)"/', $img, $h) && (int) $h[1]
+        ? ' style="--r:' . round($w[1] / $h[1], 4) . '"' : '';
+}
+/** Puts a ready <img> into <picture> when there is a photo for phones. */
+function pe_phone_picture($img, $id) {
+    $s = $img !== '' ? pe_phone_source($id) : '';
+    return $s ? '<picture>' . $s . $img . '</picture>' : $img;
+}
+function pe_vc_phone($name = 'image_m', $heading = 'Photo for phones (optional)', $extra = []) {
+    return $extra + ['type' => 'attach_image', 'heading' => $heading, 'param_name' => $name, 'description' => 'Shown only on phones. Leave empty to use the same photo everywhere.'];
+}
 function pe_img_srcset($id, $name, $sizes) {
     static $w = ['intro' => 900, 'contact' => 1024, 'faq' => 880, 'travel1' => 825, 'travel2' => 733, 'travel3' => 733, 'port1' => 900, 'port2' => 900, 'port3' => 900];
     $id = (int) $id;
@@ -233,9 +252,11 @@ function pe_stack_html($a) {
 function pe_sc_extra($tag) {
     $x = [
         'pe_hero' => ['title' => '', 'slides' => ''],
-        'pe_intro' => ['side' => '', 'video' => ''],
+        'pe_intro' => ['side' => '', 'video' => '', 'image_m' => ''],
+        'pe_contact' => ['image_m' => ''],
+        'pe_faq' => ['image_m' => ''],
         'pe_travel' => ['photos' => '', 'side' => ''],
-        'pe_portfolios' => ['c1' => '', 'c2' => '', 'c3' => ''],
+        'pe_portfolios' => ['c1' => '', 'c2' => '', 'c3' => '', 'c1_m' => '', 'c2_m' => '', 'c3_m' => ''],
     ];
     return $x[$tag] ?? [];
 }
@@ -293,7 +314,7 @@ add_action('vc_before_init', function () {
         'params' => [pe_vc_text('eyebrow', 'Small heading'), pe_vc_text('title', 'Heading'), pe_vc_text('play', 'Film button label'),
             ['type' => 'textfield', 'heading' => 'Film: video link', 'param_name' => 'video', 'admin_label' => true, 'description' => 'Kinescope, Vimeo or YouTube link, or the address of an MP4 file from Media. Opens when the play button is pressed.'],
             pe_vc_text('lead', 'Lead sentence', '', 'textarea'), pe_vc_group('pe_intro', 'Accordion', 'Item title', 'Item text'),
-            pe_vc_text('button', 'Button label'), pe_vc_image('image', 'Photo'), pe_vc_side()]];
+            pe_vc_text('button', 'Button label'), pe_vc_image('image', 'Photo for computers and tablets'), pe_vc_phone(), pe_vc_side()]];
 
     $GLOBALS['pe_vc_tag'] = 'pe_travel';
     $defs[] = ['name' => 'Elite Travel', 'base' => 'pe_travel', 'icon' => 'icon-wpb-layer-shape-text',
@@ -308,20 +329,20 @@ add_action('vc_before_init', function () {
         'params' => [pe_vc_text('eyebrow', 'Small heading'), pe_vc_text('title', 'Heading'),
             ['type' => 'textarea_html', 'heading' => 'Text', 'param_name' => 'content', 'value' => pe_sc_content_default('pe_portfolios')],
             pe_vc_text('private', 'Label on the private photos'), pe_vc_text('note', 'Note under the collage'), pe_vc_text('button', 'Button label'),
-            pe_vc_photo('c1', 'Large photo'), pe_vc_photo('c2', 'Private photo (left)'), pe_vc_photo('c3', 'Private photo (right)')]];
+            pe_vc_photo('c1', 'Large photo'), pe_vc_phone('c1_m', 'Large photo: for phones (optional)', ['group' => 'Photos']), pe_vc_photo('c2', 'Private photo (left)'), pe_vc_phone('c2_m', 'Private photo (left): for phones (optional)', ['group' => 'Photos']), pe_vc_photo('c3', 'Private photo (right)'), pe_vc_phone('c3_m', 'Private photo (right): for phones (optional)', ['group' => 'Photos'])]];
 
     $GLOBALS['pe_vc_tag'] = 'pe_contact';
     $defs[] = ['name' => 'Contact form', 'base' => 'pe_contact', 'icon' => 'icon-wpb-contact-form-7',
         'description' => 'Get in Touch form (enquiries go to the address in Settings → Prime Encounters).',
         'params' => [pe_vc_text('title', 'Heading'), pe_vc_text('label_name', 'Name field'), pe_vc_text('label_email', 'Email field'),
             pe_vc_text('label_phone', 'Phone field'), pe_vc_text('label_message', 'Message field'), pe_vc_text('button', 'Button label'),
-            pe_vc_image('image', 'Photo')]];
+            pe_vc_image('image', 'Photo for computers and tablets'), pe_vc_phone()]];
 
     $GLOBALS['pe_vc_tag'] = 'pe_faq';
     $defs[] = ['name' => 'FAQ', 'base' => 'pe_faq', 'icon' => 'icon-wpb-toggle-small-expand',
         'description' => 'Questions and answers (also used for Google FAQ results and on article pages).',
         'params' => [pe_vc_text('eyebrow', 'Small heading'), pe_vc_text('title', 'Heading', $br), pe_vc_text('text', 'Intro text', '', 'textarea'),
-            pe_vc_group('pe_faq', 'Questions', 'Question', 'Answer'), pe_vc_text('button', 'Button label'), pe_vc_image('image', 'Photo')]];
+            pe_vc_group('pe_faq', 'Questions', 'Question', 'Answer'), pe_vc_text('button', 'Button label'), pe_vc_image('image', 'Photo for computers and tablets'), pe_vc_phone()]];
 
     $GLOBALS['pe_vc_tag'] = 'pe_articles';
     $defs[] = ['name' => 'Articles slider', 'base' => 'pe_articles', 'icon' => 'icon-wpb-application-icon-large',

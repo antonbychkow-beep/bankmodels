@@ -35,7 +35,7 @@ function pe_sc_pe_intro($atts = [], $content = '') {
         <div class="framed framed--intro" data-reveal>
           <span class="framed__deco"></span>
           <div class="framed__img" data-parallax>
-            <img src="<?php echo esc_url(pe_img_src($a['image'], 'intro.webp')); ?>" alt="A quiet evening in the lounge" loading="lazy" width="900" height="900" <?php echo pe_img_srcset($a['image'], 'intro', '(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px'); ?> decoding="async">
+            <picture><?php echo pe_phone_source($a['image_m']); ?><img src="<?php echo esc_url(pe_img_src($a['image'], 'intro.webp')); ?>" alt="A quiet evening in the lounge" loading="lazy" width="900" height="900" <?php echo pe_img_srcset($a['image'], 'intro', '(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px'); ?> decoding="async"></picture>
             <span class="framed__shade"></span>
             <button class="play" type="button" aria-label="Watch the film"<?php echo pe_video_attr($a['video']); ?>><span class="play__btn"><svg class="i-play" viewBox="0 0 10.26 12.54" aria-hidden="true"><path d="M.57.57l9.12 5.7-9.12 5.7z" fill="none" stroke="currentColor" stroke-width=".7" stroke-linejoin="round"/></svg></span><span class="play__label"><?php echo pe_t($a['play']); ?></span></button>
           </div>
@@ -117,14 +117,14 @@ function pe_sc_pe_portfolios($atts = [], $content = '') {
       </div>
       <div class="split__media">
         <div class="collage">
-          <figure class="collage__main" data-reveal><img src="<?php echo esc_url(pe_img_src($a['c1'], 'port1.webp')); ?>" alt="Portfolio" loading="lazy" width="900" height="900" <?php echo pe_img_srcset($a['c1'], 'port1', '(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px'); ?> decoding="async"></figure>
+          <figure class="collage__main" data-reveal><picture><?php echo pe_phone_source($a['c1_m']); ?><img src="<?php echo esc_url(pe_img_src($a['c1'], 'port1.webp')); ?>" alt="Portfolio" loading="lazy" width="900" height="900" <?php echo pe_img_srcset($a['c1'], 'port1', '(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px'); ?> decoding="async"></picture></figure>
           <figure class="collage__private" data-reveal style="--d:.1s">
-            <img src="<?php echo esc_url(pe_img_src($a['c2'], 'port2.webp')); ?>" alt="" loading="lazy" width="900" height="900" <?php echo pe_img_srcset($a['c2'], 'port2', '(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px'); ?> decoding="async">
+            <picture><?php echo pe_phone_source($a['c2_m']); ?><img src="<?php echo esc_url(pe_img_src($a['c2'], 'port2.webp')); ?>" alt="" loading="lazy" width="900" height="900" <?php echo pe_img_srcset($a['c2'], 'port2', '(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px'); ?> decoding="async"></picture>
             <span class="veil"></span>
             <span class="lock"><span class="lock__circle"><svg class="i-lock" viewBox="0 0 15 18" aria-hidden="true"><path class="lock-body" d="M.41 7.34h14.18v10.24H.41z" fill="none" stroke="currentColor" stroke-width="1.2"/><path class="lock-shackle" d="M3.41 7.34V4.85a4.09 4.09 0 0 1 8.18 0v2.49" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7.5 11.08v2.77" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="lock__label"><?php echo pe_t($a['private']); ?></span></span>
           </figure>
           <figure class="collage__private" data-reveal style="--d:.2s">
-            <img src="<?php echo esc_url(pe_img_src($a['c3'], 'port3.webp')); ?>" alt="" loading="lazy" width="900" height="1316" <?php echo pe_img_srcset($a['c3'], 'port3', '(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px'); ?> decoding="async">
+            <picture><?php echo pe_phone_source($a['c3_m']); ?><img src="<?php echo esc_url(pe_img_src($a['c3'], 'port3.webp')); ?>" alt="" loading="lazy" width="900" height="1316" <?php echo pe_img_srcset($a['c3'], 'port3', '(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px'); ?> decoding="async"></picture>
             <span class="veil"></span>
             <span class="lock"><span class="lock__circle"><svg class="i-lock" viewBox="0 0 15 18" aria-hidden="true"><path class="lock-body" d="M.41 7.34h14.18v10.24H.41z" fill="none" stroke="currentColor" stroke-width="1.2"/><path class="lock-shackle" d="M3.41 7.34V4.85a4.09 4.09 0 0 1 8.18 0v2.49" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7.5 11.08v2.77" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="lock__label"><?php echo pe_t($a['private']); ?></span></span>
           </figure>
@@ -140,11 +140,11 @@ function pe_sc_pe_portfolios($atts = [], $content = '') {
 add_shortcode('pe_portfolios', 'pe_sc_pe_portfolios');
 
 function pe_sc_pe_contact($atts = [], $content = '') {
-    $a = shortcode_atts(pe_sc_defaults('pe_contact'), $atts, 'pe_contact');
+    $a = shortcode_atts(pe_sc_defaults('pe_contact') + pe_sc_extra('pe_contact'), $atts, 'pe_contact');
     ob_start(); ?>
 <section class="section contact" id="contact">
     <div class="container split split--reverse contact__grid">
-      <div class="split__media"><div class="contact__img" data-reveal><img src="<?php echo esc_url(pe_img_src($a['image'], 'contact.webp')); ?>" alt="Private concierge" loading="lazy" width="1024" height="1024" <?php echo pe_img_srcset($a['image'], 'contact', '(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px'); ?> decoding="async"></div></div>
+      <div class="split__media"><div class="contact__img" data-reveal><picture><?php echo pe_phone_source($a['image_m']); ?><img src="<?php echo esc_url(pe_img_src($a['image'], 'contact.webp')); ?>" alt="Private concierge" loading="lazy" width="1024" height="1024" <?php echo pe_img_srcset($a['image'], 'contact', '(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px'); ?> decoding="async"></picture></div></div>
       <div class="split__text">
         <form class="form-panel" data-form="enquiry" novalidate data-reveal>
           <h2 class="h-display h-display--sm contact__title"><?php echo pe_t($a['title']); ?></h2>
@@ -165,7 +165,7 @@ function pe_sc_pe_contact($atts = [], $content = '') {
 add_shortcode('pe_contact', 'pe_sc_pe_contact');
 
 function pe_sc_pe_faq($atts = [], $content = '') {
-    $a = shortcode_atts(pe_sc_defaults('pe_faq'), $atts, 'pe_faq');
+    $a = shortcode_atts(pe_sc_defaults('pe_faq') + pe_sc_extra('pe_faq'), $atts, 'pe_faq');
     $items = pe_items($a['items'], pe_sc_items_default('pe_faq'));
     ob_start(); ?>
 <section class="section faq" id="faq">
@@ -178,7 +178,7 @@ function pe_sc_pe_faq($atts = [], $content = '') {
         <p class="body-text" data-reveal><?php echo pe_t($a['text']); ?></p>
         <div class="framed framed--faq" data-reveal>
           <span class="framed__deco"></span>
-          <div class="framed__img" data-parallax><img src="<?php echo esc_url(pe_img_src($a['image'], 'faq.webp')); ?>" alt="Questions and answers" loading="lazy" width="880" height="1100" <?php echo pe_img_srcset($a['image'], 'faq', '(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px'); ?> decoding="async"></div>
+          <div class="framed__img" data-parallax><picture><?php echo pe_phone_source($a['image_m']); ?><img src="<?php echo esc_url(pe_img_src($a['image'], 'faq.webp')); ?>" alt="Questions and answers" loading="lazy" width="880" height="1100" <?php echo pe_img_srcset($a['image'], 'faq', '(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px'); ?> decoding="async"></picture></div>
         </div>
       </div>
       <div class="split__text">

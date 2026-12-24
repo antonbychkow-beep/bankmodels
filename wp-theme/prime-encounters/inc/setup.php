@@ -14,12 +14,28 @@ add_filter('language_attributes', function ($out) {
     return preg_replace('/lang="[^"]*"/', 'lang="en-GB"', $out);
 });
 
+/** Visitors get the theme styles inside the page, so the browser does not wait for separate CSS files.
+    In the visual editor and for logged-in users they stay ordinary files. */
+function pe_style($handle, $file, $deps) {
+    $path = PE_DIR . '/css/' . $file; $v = filemtime($path);
+    if (is_user_logged_in() || is_customize_preview()) { wp_enqueue_style($handle, PE_URI . '/css/' . $file, $deps, $v); return; }
+    $key = 'pe_css_' . $file; $c = get_transient($key);
+    if (!is_array($c) || ($c['v'] ?? '') !== $v . PE_URI) {
+        $css = preg_replace(['#/\*.*?\*/#s', '#\s+#', '#\s*([{};])\s*#'], ['', ' ', '$1'], (string) file_get_contents($path));
+        $c = ['v' => $v . PE_URI, 'css' => str_replace('../assets/', PE_URI . '/assets/', $css)];
+        set_transient($key, $c, WEEK_IN_SECONDS);
+    }
+    wp_register_style($handle, false, $deps, null);
+    wp_enqueue_style($handle);
+    wp_add_inline_style($handle, $c['css']);
+}
+
 /* Styles and scripts */
 add_action('wp_enqueue_scripts', function () {
-    wp_enqueue_style('pe-style', PE_URI . '/css/style.css', [], filemtime(PE_DIR . '/css/style.css'));
-    wp_enqueue_style('pe-wp', PE_URI . '/css/wp.css', ['pe-style'], filemtime(PE_DIR . '/css/wp.css'));
+    pe_style('pe-style', 'style.css', []);
+    pe_style('pe-wp', 'wp.css', ['pe-style']);
     if ((is_singular() && strpos((string) get_post_field('post_content', get_queried_object_id()), '[pe_a_') !== false) || (function_exists('vc_is_page_editable') && vc_is_page_editable())) {
-        wp_enqueue_style('pe-blocks', PE_URI . '/css/blocks.css', ['pe-wp'], filemtime(PE_DIR . '/css/blocks.css'));
+        pe_style('pe-blocks', 'blocks.css', ['pe-wp']);
     }
     wp_enqueue_script('pe-main', PE_URI . '/js/main.js', [], filemtime(PE_DIR . '/js/main.js'), ['in_footer' => true, 'strategy' => 'defer']);
     wp_add_inline_script('pe-main', 'window.PE=' . wp_json_encode(['ajax' => admin_url('admin-ajax.php')]) . ';', 'before');
@@ -127,7 +143,8 @@ function pe_cover_image() {
     $id = (int) get_post_meta(get_the_ID(), 'pe_cover', true);
     if (!$id) { $id = (int) get_post_thumbnail_id(); }
     if (!$id) { return ''; }
-    return wp_get_attachment_image($id, 'large', false, ['fetchpriority' => 'high', 'decoding' => 'async', 'alt' => get_post_meta($id, '_wp_attachment_image_alt', true) ?: get_the_title()]);
+    $img = wp_get_attachment_image($id, 'large', false, ['fetchpriority' => 'high', 'decoding' => 'async', 'sizes' => '(max-width: 767px) 92vw, 600px', 'alt' => get_post_meta($id, '_wp_attachment_image_alt', true) ?: get_the_title()]);
+    return pe_phone_picture($img, get_post_meta(get_the_ID(), 'pe_cover_phone', true));
 }
 
 /* Adds ids to h2 headings and returns a table of contents */

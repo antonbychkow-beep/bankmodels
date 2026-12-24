@@ -55,6 +55,8 @@ function pe_seo_box($post) {
         $cover = (int) get_post_meta($post->ID, 'pe_cover', true);
         echo '<p><strong>Square cover image at the top of the article</strong> (optional; the featured image is used if empty)</p>';
         pe_media_field('pe_cover', $cover, '1200 × 1200 px');
+        echo '<p><strong>Cover image for phones</strong> (optional; the same cover is used if empty)</p>';
+        pe_media_field('pe_cover_phone', (int) get_post_meta($post->ID, 'pe_cover_phone', true), '1000 × 1000 px or taller');
     }
 }
 add_action('save_post', function ($post_id) {
@@ -63,6 +65,7 @@ add_action('save_post', function ($post_id) {
     if (!current_user_can('edit_post', $post_id)) { return; }
     if (isset($_POST['pe_seo_title'])) { update_post_meta($post_id, 'pe_seo_title', sanitize_text_field(wp_unslash($_POST['pe_seo_title']))); }
     if (isset($_POST['pe_seo_description'])) { update_post_meta($post_id, 'pe_seo_description', sanitize_textarea_field(wp_unslash($_POST['pe_seo_description']))); }
+    if (isset($_POST['pe_cover_phone'])) { update_post_meta($post_id, 'pe_cover_phone', absint($_POST['pe_cover_phone'])); }
     if (isset($_POST['pe_cover'])) { update_post_meta($post_id, 'pe_cover', absint($_POST['pe_cover'])); }
 });
 
