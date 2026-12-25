@@ -8,17 +8,54 @@
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var pad = function (n) { return (n < 10 ? '0' : '') + n; };
 
+  /* ---------- Motion layer (round 29): off in the page editor and with "reduce motion" ---------- */
+  var editing = document.body.classList.contains('compose-mode') || document.body.classList.contains('vc_editor');
+  var motion = 'IntersectionObserver' in window && !reduce && !editing;
+  if (motion) {
+    doc.classList.add('motion');
+    // headings come up word by word; the text itself stays the same for search engines
+    $$('h2.h-display[data-reveal]').forEach(function (h) {
+      var i = 0;
+      (function walk(node) {
+        Array.prototype.slice.call(node.childNodes).forEach(function (c) {
+          if (c.nodeType === 1) { walk(c); return; }
+          if (c.nodeType !== 3 || !c.nodeValue.trim()) return;
+          var f = document.createDocumentFragment();
+          c.nodeValue.split(/([ \t\r\n]+)/).forEach(function (t) {
+            if (!t) return;
+            if (/^[ \t\r\n]+$/.test(t)) { f.appendChild(document.createTextNode(' ')); return; }
+            var w = document.createElement('span'), n = document.createElement('span');
+            w.className = 'w'; n.textContent = t; n.style.setProperty('--i', i++); w.appendChild(n); f.appendChild(w);
+          });
+          node.replaceChild(f, c);
+        });
+      })(h);
+      if (i) h.classList.add('is-split');
+    });
+    // photos keep moving slowly while they are on the screen
+    var live = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { e.target.classList.toggle('is-live', e.isIntersecting); });
+    });
+    $$('.framed__img, .contact__img, .collage__main, .collage__private').forEach(function (el) { live.observe(el); });
+  }
+
   /* ---------- Reveal on scroll ---------- */
   var revealEls = $$('[data-reveal]');
-  if ('IntersectionObserver' in window && !reduce) {
-    var io = new IntersectionObserver(function (entries) {
+  // a photo that is still loading waits for its file (0.5 s at most), otherwise the effect is not seen
+  function reveal(el) {
+    var img = motion && $('img', el);
+    var done = function () { el.classList.add('is-in'); };
+    if (!img || img.complete) { done(); return; }
+    img.addEventListener('load', done, { once: true }); setTimeout(done, 500);
+  }
+  if ('IntersectionObserver' in window) {    var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
         // cards in a horizontal track reveal together: off-screen cards must not
         // stay shifted down (it made swiping jump up/down on mobile)
         var track = e.target.parentElement && e.target.parentElement.closest('[data-track]');
         var group = track ? $$('[data-reveal]', track) : [e.target];
-        group.forEach(function (el) { el.classList.add('is-in'); io.unobserve(el); });
+        group.forEach(function (el) { reveal(el); io.unobserve(el); });
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
     revealEls.forEach(function (el) { io.observe(el); });
@@ -33,7 +70,7 @@
   var article = $('[data-article]');
   var lastY = window.scrollY;
   var ticking = false;
-  var parallax = $$('[data-parallax]');
+  var parallax = $$(motion ? '[data-parallax], .contact__img, .collage__main' : '[data-parallax]');
 
   function onScroll() {
     var y = window.scrollY;
@@ -54,7 +91,7 @@
         var rect = el.getBoundingClientRect();
         if (rect.bottom < 0 || rect.top > vh) return;
         var c = (rect.top + rect.height / 2 - vh / 2) / vh; // -1..1
-        el.style.setProperty('--py', (c * -18).toFixed(1) + 'px');
+        el.style.setProperty('--py', (c * -14).toFixed(1) + 'px');
       });
     }
     lastY = y;
@@ -394,11 +431,13 @@
       if (dots[cur]) { void dots[cur].offsetWidth; dots[cur].classList.add('is-on'); }
     }
     function go(i) {
-      slides[cur].classList.remove('is-active');
-      cur = (i + n) % n; load(slides[cur]); load(slides[(cur + 1) % n]);
+      var old = slides[cur];
+      old.classList.remove('is-active'); old.classList.add('is-leaving');
+      setTimeout(function () { old.classList.remove('is-leaving'); }, 1700);
+      cur = (i + n) % n; slides[cur].classList.remove('is-leaving'); load(slides[cur]); load(slides[(cur + 1) % n]);
       slides[cur].classList.add('is-active'); mark(); plan();
     }
-    function plan() { clearTimeout(timer); if (!reduce) timer = setTimeout(function () { go(cur + 1); }, T); }
+    function plan() { clearTimeout(timer); timer = setTimeout(function () { go(cur + 1); }, T); }
     document.documentElement.style.setProperty('--hero-t', T / 1000 + 's');
     window.addEventListener('load', function () { load(slides[1]); setTimeout(function () { slides.forEach(load); }, 1500); });
     document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(timer); else plan(); });

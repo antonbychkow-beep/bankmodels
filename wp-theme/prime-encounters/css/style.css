@@ -877,7 +877,11 @@ body.is-locked { overflow: hidden; }
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
-  [data-reveal], .intro-anim { opacity: 1 !important; transform: none !important; }
+  /* no movement, but blocks and slides still fade in softly */
+  [data-reveal], .intro-anim { transform: none !important; }
+  .intro-anim { opacity: 1 !important; }
+  [data-reveal] { transition: opacity .9s ease !important; }
+  .hero__slide { transition: opacity 1.6s ease !important; }
 }
 .page-article .site-header.is-hidden { transform: translateY(calc(-100% + 2px)); }
 
@@ -1210,3 +1214,46 @@ main, .site-footer, footer { max-width: 100%; overflow-x: clip; }
   .stack__slide[data-pos="3"] { transform: translate(38%, 15%) scale(.7); }
   .stack__controls { margin-top: 20px; }
 }
+
+/* ---------- Round 29: motion. Hidden states exist only under html.motion (set by main.js) ---------- */
+.motion [data-reveal] { transform: translateY(44px); }
+.motion [data-reveal].is-in { transform: none; }
+/* headings: word by word */
+.h-display .w { display: inline-block; max-width: 100%; overflow: hidden; vertical-align: bottom; padding: .12em .06em .16em; margin: -.12em -.06em -.16em; }
+.h-display .w > span { display: inline-block; max-width: 100%; }
+.motion .h-display.is-split { opacity: 1; transform: none; }
+.motion .h-display.is-split .w > span { transform: translateY(125%); transition: transform 1.1s var(--ease) calc(.08s + var(--i, 0) * .11s); }
+.motion .h-display.is-split.is-in .w > span { transform: none; }
+/* small captions slide in from the left */
+.motion .eyebrow[data-reveal] { transform: translateX(-26px); }
+.motion .eyebrow[data-reveal].is-in { transform: none; }
+/* photos open like a curtain */
+.motion .framed[data-reveal], .motion .contact__img[data-reveal], .motion .collage figure[data-reveal] { opacity: 1; transform: none; }
+.motion .framed .framed__img, .motion .contact__img[data-reveal] picture, .motion .collage figure[data-reveal] picture, .motion .art-card[data-reveal] .art-card__img, .motion .wpb_single_image[data-reveal] .vc_single_image-wrapper { clip-path: inset(0 0 100% 0); transition: clip-path 1.3s var(--ease) var(--d, 0s); }
+.motion .framed.is-in .framed__img, .motion .contact__img.is-in picture, .motion .collage figure.is-in picture, .motion .art-card.is-in .art-card__img, .motion .wpb_single_image.is-in .vc_single_image-wrapper { clip-path: inset(0 0 0 0); }
+.motion .contact__img picture, .motion .collage figure picture { display: block; width: 100%; height: 100%; }
+.motion .collage figure .lock, .motion .collage figure .veil { opacity: 0; transition: opacity .9s ease calc(.7s + var(--d, 0s)); }
+.motion .collage figure.is-in .lock, .motion .collage figure.is-in .veil { opacity: 1; }
+.motion .art-card[data-reveal] .art-card__img img { scale: 1.22; transition: transform 1.6s var(--ease), filter 1s, scale 1.9s var(--ease) var(--d, 0s); }
+.motion .art-card.is-in .art-card__img img { scale: 1; }
+/* and keep moving slowly while on the screen */
+.motion .framed__img img, .motion .contact__img img, .motion .collage__main img { translate: 0 var(--py, 0px); }
+.motion .framed.is-in .framed__img img { transform: none; }
+.motion .framed__img img, .motion .contact__img img, .motion .collage__main img, .motion .collage__private img { animation: drift 11s ease-in-out infinite alternate paused; }
+.motion .is-live img { animation-play-state: running; }
+@keyframes drift { from { scale: 1.09; } to { scale: 1.19; } }
+/* questions and form fields: one after another */
+.motion .acc[data-reveal], .motion .form-panel[data-reveal] { transform: none; }
+.motion .acc[data-reveal] > .acc__item, .motion .form-panel[data-reveal] > * { opacity: 0; transform: translateY(26px); transition: opacity .9s var(--ease), transform 1s var(--ease); }
+.motion .acc.is-in > .acc__item, .motion .form-panel.is-in > * { opacity: 1; transform: none; }
+.motion .acc > :nth-child(2), .motion .form-panel > :nth-child(3) { transition-delay: .1s; }
+.motion .acc > :nth-child(3), .motion .form-panel > :nth-child(4) { transition-delay: .2s; }
+.motion .acc > :nth-child(4), .motion .form-panel > :nth-child(5) { transition-delay: .3s; }
+.motion .acc > :nth-child(5), .motion .form-panel > :nth-child(6) { transition-delay: .4s; }
+.motion .acc > :nth-child(n+6), .motion .form-panel > :nth-child(n+7) { transition-delay: .5s; }
+.motion .btn--outline > svg { animation: nudge 3.2s var(--ease-io) infinite; }
+/* first screen: every photo, the first one too, moves from the moment it appears */
+.motion .hero__media .hero__slide img { transform: none; transition: none; }
+.motion .hero__media .hero__slide.is-active img, .motion .hero__media .hero__slide.is-leaving img { animation: herozoom 8s linear both; }
+@keyframes herozoom { from { transform: none; } to { transform: scale(var(--hz, 1.07)); } }
+@media (max-width: 767px) { .motion .hero__media { --hz: 1.14; } }
