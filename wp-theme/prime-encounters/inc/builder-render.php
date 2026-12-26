@@ -52,7 +52,7 @@ function pe_sc_pe_intro($atts = [], $content = '') {
           <div class="acc__item"><button class="acc__head" type="button" aria-expanded="false"><span class="acc__num"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class="acc__title"><?php echo pe_t($it['title']); ?></span><span class="acc__line"></span><span class="acc__dot"></span></button><div class="acc__body"><div><p><?php echo pe_t($it['text']); ?></p></div></div></div>
 <?php endforeach; ?>
         </div>
-        <a class="btn btn--outline btn--block" href="#contact" data-reveal><span><?php echo pe_t($a['button']); ?></span><svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></a>
+        <?php if (pe_btn_on($a)) : ?><a class="btn btn--outline btn--block" href="<?php echo pe_btn_link($a); ?>" data-reveal><span><?php echo pe_t($a['button']); ?></span><svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></a><?php endif; ?>
       </div>
     </div>
   </section>
@@ -91,7 +91,7 @@ function pe_sc_pe_travel($atts = [], $content = '') {
           <div class="acc__item"><button class="acc__head" type="button" aria-expanded="false"><span class="acc__num"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class="acc__title"><?php echo pe_t($it['title']); ?></span><span class="acc__line"></span><span class="acc__dot"></span></button><div class="acc__body"><div><p><?php echo pe_t($it['text']); ?></p></div></div></div>
 <?php endforeach; ?>
         </div>
-        <a class="btn btn--outline btn--block" href="#contact" data-reveal><span><?php echo pe_t($a['button']); ?></span><svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></a>
+        <?php if (pe_btn_on($a)) : ?><a class="btn btn--outline btn--block" href="<?php echo pe_btn_link($a); ?>" data-reveal><span><?php echo pe_t($a['button']); ?></span><svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></a><?php endif; ?>
       </div>
     </div>
   </section>
@@ -130,7 +130,7 @@ function pe_sc_pe_portfolios($atts = [], $content = '') {
           </figure>
         </div>
         <p class="note" data-reveal><?php echo pe_t($a['note']); ?></p>
-        <a class="btn btn--gold btn--block btn--shine" href="#contact" data-reveal><svg class="i-lock" viewBox="0 0 15 18" aria-hidden="true"><path class="lock-body" d="M.41 7.34h14.18v10.24H.41z" fill="none" stroke="currentColor" stroke-width="1.2"/><path class="lock-shackle" d="M3.41 7.34V4.85a4.09 4.09 0 0 1 8.18 0v2.49" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7.5 11.08v2.77" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span><?php echo pe_t($a['button']); ?></span></a>
+        <?php if (pe_btn_on($a)) : ?><a class="btn btn--gold btn--block btn--shine" href="<?php echo pe_btn_link($a); ?>" data-reveal><svg class="i-lock" viewBox="0 0 15 18" aria-hidden="true"><path class="lock-body" d="M.41 7.34h14.18v10.24H.41z" fill="none" stroke="currentColor" stroke-width="1.2"/><path class="lock-shackle" d="M3.41 7.34V4.85a4.09 4.09 0 0 1 8.18 0v2.49" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7.5 11.08v2.77" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span><?php echo pe_t($a['button']); ?></span></a><?php endif; ?>
       </div>
     </div>
   </section>
@@ -187,7 +187,7 @@ function pe_sc_pe_faq($atts = [], $content = '') {
           <div class="acc__item"><button class="acc__head" type="button" aria-expanded="false"><span class="acc__num"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class="acc__title"><?php echo pe_t($it['title']); ?></span><span class="acc__line"></span><span class="acc__dot"></span></button><div class="acc__body"><div><p><?php echo pe_t($it['text']); ?></p></div></div></div>
 <?php endforeach; ?>
         </div>
-        <a class="btn btn--outline btn--block" href="<?php echo esc_url(home_url('/#contact')); ?>" data-reveal><span><?php echo pe_t($a['button']); ?></span><?php echo pe_arrow(); ?></a>
+        <?php if (pe_btn_on($a)) : ?><a class="btn btn--outline btn--block" href="<?php echo pe_btn_link($a); ?>" data-reveal><span><?php echo pe_t($a['button']); ?></span><?php echo pe_arrow(); ?></a><?php endif; ?>
       </div>
     </div>
   </section>

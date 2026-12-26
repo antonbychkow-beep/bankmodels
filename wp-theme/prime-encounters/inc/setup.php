@@ -38,7 +38,9 @@ add_action('wp_enqueue_scripts', function () {
         pe_style('pe-blocks', 'blocks.css', ['pe-wp']);
     }
     wp_enqueue_script('pe-main', PE_URI . '/js/main.js', [], filemtime(PE_DIR . '/js/main.js'), ['in_footer' => true, 'strategy' => 'defer']);
-    wp_add_inline_script('pe-main', 'window.PE=' . wp_json_encode(['ajax' => admin_url('admin-ajax.php')]) . ';', 'before');
+    wp_add_inline_script('pe-main', 'window.PE=' . wp_json_encode(['ajax' => admin_url('admin-ajax.php'), 'msg' => [
+        'enquiry' => [pe_setting('m_enq_top'), pe_setting('m_enq_title'), pe_setting('m_enq_text')],
+        'subscribe' => [pe_setting('m_sub_top'), pe_setting('m_sub_title'), pe_setting('m_sub_text')], 'close' => pe_setting('m_close')]]) . ';', 'before');
 
     // The theme does not use the block editor front-end styles
     wp_dequeue_style('wp-block-library');

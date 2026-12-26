@@ -252,11 +252,11 @@ function pe_stack_html($a) {
 function pe_sc_extra($tag) {
     $x = [
         'pe_hero' => ['title' => '', 'slides' => ''],
-        'pe_intro' => ['side' => '', 'video' => '', 'image_m' => ''],
+        'pe_intro' => ['side' => '', 'video' => '', 'image_m' => '', 'btn' => '', 'btn_link' => ''],
         'pe_contact' => ['image_m' => ''],
-        'pe_faq' => ['image_m' => ''],
-        'pe_travel' => ['photos' => '', 'side' => ''],
-        'pe_portfolios' => ['c1' => '', 'c2' => '', 'c3' => '', 'c1_m' => '', 'c2_m' => '', 'c3_m' => ''],
+        'pe_faq' => ['image_m' => '', 'btn' => '', 'btn_link' => ''],
+        'pe_travel' => ['photos' => '', 'side' => '', 'btn' => '', 'btn_link' => ''],
+        'pe_portfolios' => ['c1' => '', 'c2' => '', 'c3' => '', 'c1_m' => '', 'c2_m' => '', 'c3_m' => '', 'btn' => '', 'btn_link' => ''],
     ];
     return $x[$tag] ?? [];
 }
@@ -270,6 +270,21 @@ function pe_vc_text($name, $heading, $desc = '', $type = 'textfield') {
     $p = ['type' => $type, 'heading' => $heading, 'param_name' => $name, 'std' => $std, 'value' => $std, 'admin_label' => true];
     if ($desc) { $p['description'] = $desc; }
     return $p;
+}
+/** Button of a block: shown or hidden, its label and address. */
+function pe_vc_button() {
+    return [
+        ['type' => 'dropdown', 'heading' => 'Button', 'param_name' => 'btn', 'value' => ['Show' => '', 'Hide' => 'no'], 'description' => 'Choose Hide to remove the button from this block.'],
+        pe_vc_text('button', 'Button label'),
+        ['type' => 'textfield', 'heading' => 'Button link', 'param_name' => 'btn_link', 'description' => 'For example /articles/ or a full address. Leave empty to open the contact form.'],
+    ];
+}
+function pe_btn_on($a) { return ($a['btn'] ?? '') !== 'no' && trim((string) ($a['button'] ?? '')) !== ''; }
+function pe_btn_link($a) {
+    $u = trim((string) ($a['btn_link'] ?? ''));
+    if ($u === '') { return is_front_page() ? '#contact' : esc_url(home_url('/#contact')); }
+    if ($u[0] === '/' && substr($u, 0, 2) !== '//') { $u = home_url($u); }
+    return esc_url($u);
 }
 /** Which side of the section the photo is on (computers; on phones the photo is always above the text). */
 function pe_vc_side() {
@@ -314,13 +329,13 @@ add_action('vc_before_init', function () {
         'params' => [pe_vc_text('eyebrow', 'Small heading'), pe_vc_text('title', 'Heading'), pe_vc_text('play', 'Film button label'),
             ['type' => 'textfield', 'heading' => 'Film: video link', 'param_name' => 'video', 'admin_label' => true, 'description' => 'Kinescope, Vimeo or YouTube link, or the address of an MP4 file from Media. Opens when the play button is pressed.'],
             pe_vc_text('lead', 'Lead sentence', '', 'textarea'), pe_vc_group('pe_intro', 'Accordion', 'Item title', 'Item text'),
-            pe_vc_text('button', 'Button label'), pe_vc_image('image', 'Photo for computers and tablets'), pe_vc_phone(), pe_vc_side()]];
+            ...pe_vc_button(), pe_vc_image('image', 'Photo for computers and tablets'), pe_vc_phone(), pe_vc_side()]];
 
     $GLOBALS['pe_vc_tag'] = 'pe_travel';
     $defs[] = ['name' => 'Elite Travel', 'base' => 'pe_travel', 'icon' => 'icon-wpb-layer-shape-text',
         'description' => 'Photo stack, lead text and accordion.',
         'params' => [pe_vc_text('eyebrow', 'Small heading'), pe_vc_text('title', 'Heading', $br), pe_vc_text('lead', 'Lead sentence', '', 'textarea'),
-            pe_vc_group('pe_travel', 'Accordion', 'Item title', 'Item text'), pe_vc_text('button', 'Button label'), pe_vc_side(),
+            pe_vc_group('pe_travel', 'Accordion', 'Item title', 'Item text'), ...pe_vc_button(), pe_vc_side(),
             pe_vc_photos('photos', 'Photo stack', 'Photo', 'Add, remove and reorder the photos. Each one can have a separate photo for phones. If the list is empty the current photos are used.')]];
 
     $GLOBALS['pe_vc_tag'] = 'pe_portfolios';
@@ -328,7 +343,7 @@ add_action('vc_before_init', function () {
         'description' => 'Text block with the collage of private portfolios.', 'has_content' => true,
         'params' => [pe_vc_text('eyebrow', 'Small heading'), pe_vc_text('title', 'Heading'),
             ['type' => 'textarea_html', 'heading' => 'Text', 'param_name' => 'content', 'value' => pe_sc_content_default('pe_portfolios')],
-            pe_vc_text('private', 'Label on the private photos'), pe_vc_text('note', 'Note under the collage'), pe_vc_text('button', 'Button label'),
+            pe_vc_text('private', 'Label on the private photos'), pe_vc_text('note', 'Note under the collage'), ...pe_vc_button(),
             pe_vc_photo('c1', 'Large photo'), pe_vc_phone('c1_m', 'Large photo: for phones (optional)', ['group' => 'Photos']), pe_vc_photo('c2', 'Private photo (left)'), pe_vc_phone('c2_m', 'Private photo (left): for phones (optional)', ['group' => 'Photos']), pe_vc_photo('c3', 'Private photo (right)'), pe_vc_phone('c3_m', 'Private photo (right): for phones (optional)', ['group' => 'Photos'])]];
 
     $GLOBALS['pe_vc_tag'] = 'pe_contact';
@@ -342,7 +357,7 @@ add_action('vc_before_init', function () {
     $defs[] = ['name' => 'FAQ', 'base' => 'pe_faq', 'icon' => 'icon-wpb-toggle-small-expand',
         'description' => 'Questions and answers (also used for Google FAQ results and on article pages).',
         'params' => [pe_vc_text('eyebrow', 'Small heading'), pe_vc_text('title', 'Heading', $br), pe_vc_text('text', 'Intro text', '', 'textarea'),
-            pe_vc_group('pe_faq', 'Questions', 'Question', 'Answer'), pe_vc_text('button', 'Button label'), pe_vc_image('image', 'Photo for computers and tablets'), pe_vc_phone()]];
+            pe_vc_group('pe_faq', 'Questions', 'Question', 'Answer'), ...pe_vc_button(), pe_vc_image('image', 'Photo for computers and tablets'), pe_vc_phone()]];
 
     $GLOBALS['pe_vc_tag'] = 'pe_articles';
     $defs[] = ['name' => 'Articles slider', 'base' => 'pe_articles', 'icon' => 'icon-wpb-application-icon-large',

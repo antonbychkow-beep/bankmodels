@@ -18,6 +18,8 @@ function pe_sanitize_settings($in) {
     $out['og_image']   = absint($in['og_image'] ?? 0);
     foreach (['f_news_title', 'f_news_sub', 'f_about_title', 'f_touch_title', 'f_touch_btn'] as $k) { $out[$k] = sanitize_text_field($in[$k] ?? ''); }
     $out['f_about_text'] = sanitize_textarea_field($in['f_about_text'] ?? '');
+    foreach (['m_enq_top', 'm_enq_title', 'm_sub_top', 'm_sub_title', 'm_close'] as $k) { $out[$k] = sanitize_text_field($in[$k] ?? ''); }
+    foreach (['m_enq_text', 'm_sub_text'] as $k) { $out[$k] = sanitize_textarea_field($in[$k] ?? ''); }
     $out['hero'] = [];
     for ($i = 0; $i < 4; $i++) {
         $h = $in['hero'][$i] ?? [];
@@ -105,6 +107,16 @@ function pe_options_page() {
                 <?php endforeach; ?>
                 <tr><th><label for="pe_f_about_text">About text</label></th>
                     <td><textarea id="pe_f_about_text" class="large-text" rows="3" name="pe_settings[f_about_text]"><?php echo esc_textarea($s['f_about_text']); ?></textarea></td></tr>
+            </table>
+
+            <h2>Pop-up messages</h2>
+            <p>The windows that open after a visitor sends a form. Leave a field empty to use the original text.</p>
+            <table class="form-table" role="presentation">
+                <?php foreach (['m_sub_top' => 'Newsletter: small line', 'm_sub_title' => 'Newsletter: heading', 'm_sub_text' => 'Newsletter: text', 'm_enq_top' => 'Contact form: small line', 'm_enq_title' => 'Contact form: heading', 'm_enq_text' => 'Contact form: text', 'm_close' => 'Close button'] as $k => $label) : ?>
+                <tr><th><label for="pe_<?php echo esc_attr($k); ?>"><?php echo esc_html($label); ?></label></th>
+                    <td><?php if (substr($k, -5) === '_text') : ?><textarea id="pe_<?php echo esc_attr($k); ?>" class="large-text" rows="2" name="pe_settings[<?php echo esc_attr($k); ?>]"><?php echo esc_textarea($s[$k]); ?></textarea>
+                    <?php else : ?><input id="pe_<?php echo esc_attr($k); ?>" class="regular-text" type="text" name="pe_settings[<?php echo esc_attr($k); ?>]" value="<?php echo esc_attr($s[$k]); ?>"><?php endif; ?></td></tr>
+                <?php endforeach; ?>
             </table>
 
             <h2>Home page SEO</h2>

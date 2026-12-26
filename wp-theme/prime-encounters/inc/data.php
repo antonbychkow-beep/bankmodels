@@ -26,6 +26,13 @@ function pe_settings() {
         'f_about_text'   => 'Prime Encounters is a luxury introductions agency offering elite companionship and discreet connections worldwide.',
         'f_touch_title'  => 'GET IN TOUCH',
         'f_touch_btn'    => 'PRIVATE ENQUIRY',
+        'm_enq_top'      => 'PRIVATE ENQUIRY',
+        'm_enq_title'    => 'Thank you',
+        'm_enq_text'     => 'Your request has been sent. Our concierge will contact you personally within 24 hours, in complete confidence.',
+        'm_sub_top'      => 'THE JOURNAL',
+        'm_sub_title'    => 'Welcome',
+        'm_sub_text'     => 'You are subscribed. Expect our finest stories and private invitations — never more than twice a month.',
+        'm_close'        => 'CLOSE',
         'og_image'       => 0,
         'hero'           => [],
     ];

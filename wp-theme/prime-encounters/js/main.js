@@ -309,7 +309,9 @@
   };
   function openModal(kind) {
     if (!modal) return;
-    var m = MSG[kind] || MSG.enquiry;
+    var own = (window.PE && window.PE.msg) || {};   // texts from Settings > Prime Encounters
+    var m = own[kind] || MSG[kind] || MSG.enquiry;
+    var c = $('.btn[data-modal-close] span', modal); if (c && own.close) c.textContent = own.close;
     $('[data-modal-eyebrow]', modal).textContent = m[0];
     $('[data-modal-title]', modal).textContent = m[1];
     $('[data-modal-text]', modal).textContent = m[2];

@@ -1256,3 +1256,5 @@ main, .site-footer, footer { max-width: 100%; overflow-x: clip; }
 /* the page sets its type size on <body>, so blocks outside Home need their own */
 .section.faq, .section.contact, .section.articles-home { font-size: var(--fs-body); line-height: var(--lh-body); }
 @media (min-width: 1100px) { .page-article .articles-home .sec-head--center .body-text { font-size: 16px; line-height: 24px; } }
+/* ---------- Round 32: long headings fit narrow phones (360 px and less) ---------- */
+@media (max-width: 389px) { .h-display { font-size: min(var(--fs-h), 17vw); } .h-display--sm { font-size: min(var(--fs-h-sm), 13.5vw); } }

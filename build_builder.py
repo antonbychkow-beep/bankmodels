@@ -249,6 +249,13 @@ for tag in ('pe_contact', 'pe_faq'):
 src, n = re.subn(r"<img src=\"<\?php echo esc_url\(pe_img_src\(\$a\['(\w+)'\].*? decoding=\"async\">",
                  lambda m: "<picture><?php echo pe_phone_source($a['%s_m']); ?>%s</picture>" % (m[1], m[0]), src)
 assert n == 6, n
+# buttons: can be hidden or lead to another address (fields "Button" and "Button link")
+for tag in ('pe_intro', 'pe_travel', 'pe_portfolios', 'pe_faq'):
+    i = src.index("function pe_sc_%s(" % tag); j = src.index("add_shortcode('%s'" % tag, i)
+    part, n = re.subn(r'<a class="(btn btn--(?:outline|gold) btn--block[^"]*)" href="(?:#contact|<\?php echo esc_url\(home_url\(\'/#contact\'\)\); \?>)" data-reveal>(.*?)</a>',
+                      lambda m: "<?php if (pe_btn_on($a)) : ?><a class=\"%s\" href=\"<?php echo pe_btn_link($a); ?>\" data-reveal>%s</a><?php endif; ?>" % (m[1], m[2]), src[i:j], flags=re.S)
+    assert n == 1, (tag, n)
+    src = src[:i] + part + src[j:]
 assert "pe_hero_html" in src and "pe_hero_count" in src and "pe_stack_html" in src and "pe_stack_count" in src
 R.write_text(src)
 print("builder:", ", ".join(defaults), "| items:", {k: len(v) for k, v in items_defaults.items()})
