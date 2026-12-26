@@ -9,10 +9,29 @@ add_action('after_setup_theme', function () {
     add_image_size('pe-card', 800, 1200, true);
 });
 
-/* Site is in English; British spelling for search engines */
-add_filter('language_attributes', function ($out) {
-    return preg_replace('/lang="[^"]*"/', 'lang="en-GB"', $out);
-});
+/* The public site is always in British English, whatever language the dashboard uses.
+   Covers the html lang attribute, Open Graph, Schema and words that plugins add, such as reading time. */
+if (!is_admin()) {
+    add_filter('locale', function () { return 'en_GB'; }, 99);
+    add_filter('determine_locale', function ($l) { return $l === 'en_US' ? 'en_GB' : $l; }, 99);
+    add_action('after_setup_theme', function () {
+        // Drop translations that were loaded before the theme
+        switch_to_locale('en_US');
+    }, 0);
+    add_filter('wpseo_locale', function () { return 'en_GB'; }, 99);
+    add_filter('wpseo_schema_piece_language', function () { return 'en-GB'; }, 99);
+}
+
+/** Attributes of the html tag. Plugins add their own class here, so all classes are joined into one attribute. */
+function pe_html_attributes() {
+    $out = preg_replace('/\blang=(["\'])[^"\']*\1/', 'lang="en-GB"', get_language_attributes());
+    $classes = ['no-js'];
+    $out = preg_replace_callback('/\s*\bclass=(["\'])(.*?)\1/', function ($m) use (&$classes) {
+        $classes = array_merge($classes, preg_split('/\s+/', trim($m[2])));
+        return '';
+    }, $out);
+    echo trim($out) . ' class="' . esc_attr(implode(' ', array_unique(array_filter($classes)))) . '"';
+}
 
 /** Visitors get the theme styles inside the page, so the browser does not wait for separate CSS files.
     In the visual editor and for logged-in users they stay ordinary files. */

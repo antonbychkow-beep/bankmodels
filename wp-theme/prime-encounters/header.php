@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html <?php language_attributes(); ?> class="no-js">
+<html <?php pe_html_attributes(); ?>>
 <head>
 <meta charset="<?php bloginfo('charset'); ?>">
+<script>document.documentElement.classList.remove('no-js');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <?php wp_head(); ?>
 </head>

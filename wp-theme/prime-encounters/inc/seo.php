@@ -227,6 +227,21 @@ function pe_jsonld() {
     return $out;
 }
 
+/* Yoast stores its 404 and search titles in the language it was installed in; these are always in English */
+foreach (['wpseo_title', 'wpseo_opengraph_title'] as $pe_f) {
+    add_filter($pe_f, function ($title) {
+        if (is_404()) { return 'Page not found — ' . PE_BRAND; }
+        if (is_search()) { return 'Search — ' . PE_BRAND; }
+        return $title;
+    }, 99);
+}
+
+/* No nofollow on any page, even if it is chosen in the Yoast settings of the page. Noindex still works. */
+add_filter('wpseo_robots_array', function ($robots) {
+    if (is_array($robots) && ($robots['follow'] ?? '') === 'nofollow') { $robots['follow'] = 'follow'; }
+    return $robots;
+}, 99);
+
 /* ---------- Yoast: articles are signed by the agency, never by the WordPress account (its name is the login) ---------- */
 add_filter('wpseo_schema_needs_author', '__return_false');
 add_filter('wpseo_schema_article', function ($data) {
