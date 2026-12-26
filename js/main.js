@@ -3,12 +3,12 @@
   'use strict';
   var doc = document.documentElement;
   doc.classList.remove('no-js');
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var pad = function (n) { return (n < 10 ? '0' : '') + n; };
 
-  /* ---------- Motion layer (rounds 29-30): off in the page editor; with "reduce motion" the CSS plays a calm version ---------- */
+  /* ---------- Motion layer (rounds 29-31): off only in the page editor. Phones in battery saving mode report
+     "reduce motion", so that setting is ignored on purpose (client request) ---------- */
   var editing = document.body.classList.contains('compose-mode') || document.body.classList.contains('vc_editor');
   var motion = 'IntersectionObserver' in window && !editing;
   if (motion) {
@@ -86,20 +86,18 @@
       var p = Math.min(1, Math.max(0, -r.top / (total > 0 ? total : 1)));
       readBar.style.transform = 'scaleX(' + p + ')';
     }
-    if (!reduce) {
-      parallax.forEach(function (el) {
-        var rect = el.getBoundingClientRect();
-        if (rect.bottom < 0 || rect.top > vh) return;
-        var c = (rect.top + rect.height / 2 - vh / 2) / vh; // -1..1
-        el.style.setProperty('--py', (c * -14).toFixed(1) + 'px');
-      });
-    }
+    parallax.forEach(function (el) {
+      var rect = el.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > vh) return;
+      var c = (rect.top + rect.height / 2 - vh / 2) / vh; // -1..1
+      el.style.setProperty('--py', (c * -14).toFixed(1) + 'px');
+    });
     lastY = y;
     ticking = false;
   }
   window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   onScroll();
-  if (toTop) toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
+  if (toTop) toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
   /* ---------- Menu ---------- */
   var menu = $('[data-menu]');
@@ -117,7 +115,7 @@
   /* ---------- Ripple on buttons ---------- */
   document.addEventListener('pointerdown', function (e) {
     var b = e.target.closest('.btn');
-    if (!b || reduce) return;
+    if (!b) return;
     var r = b.getBoundingClientRect();
     var s = Math.max(r.width, r.height) * 2.2;
     var dot = document.createElement('span');
@@ -168,8 +166,8 @@
     track.addEventListener('scroll', function () { requestAnimationFrame(update); }, { passive: true });
     window.addEventListener('resize', update);
     update();
-    if (prev) prev.addEventListener('click', function () { track.scrollBy({ left: -step(), behavior: 'smooth' }); });
-    if (next) next.addEventListener('click', function () { track.scrollBy({ left: step(), behavior: 'smooth' }); });
+    if (prev) prev.addEventListener('click', function () { glide(-1); });
+    if (next) next.addEventListener('click', function () { glide(1); });
 
     // mouse drag on desktop
     var down = false, sx = 0, sl = 0, moved = false;
@@ -195,25 +193,33 @@
     });
     track.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
 
-    // one-time "peek" hint when the carousel first comes into view
-    if ('IntersectionObserver' in window && !reduce) {
-      var hint = new IntersectionObserver(function (es) {
-        if (!es[0].isIntersecting) return;
-        hint.disconnect();
-        if (track.scrollWidth - track.clientWidth < 4) return;
-        setTimeout(function () {
-          if (track.scrollLeft > 4) return;
-          track.style.scrollSnapType = 'none';
-          var t0 = performance.now();
-          (function anim(t) {
-            var k = Math.min(1, (t - t0) / 1400);
-            var v = Math.sin(k * Math.PI) * 64;
-            track.scrollLeft = v;
-            if (k < 1) requestAnimationFrame(anim); else { track.scrollLeft = 0; track.style.scrollSnapType = ''; }
-          })(t0);
-        }, 700);
-      }, { threshold: 0.45 });
-      hint.observe(track);
+    // moves by one card on its own while it is on the screen; waits after a touch, under the mouse and with keyboard focus
+    var raf = 0, auto = null, hold = 0, AUTO = 3000;
+    function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; track.style.scrollSnapType = ''; } }
+    function glide(d) {
+      stop();
+      var max = track.scrollWidth - track.clientWidth, from = track.scrollLeft, t0 = performance.now();
+      var to = Math.max(0, Math.min(max, (Math.round(from / step()) + d) * step()));
+      if (d > 0 && from >= max - 4) to = 0;
+      track.style.scrollSnapType = 'none';
+      (function move(t) {
+        var k = Math.min(1, Math.max(0, (t - t0) / 900)), e = 1 - Math.pow(1 - k, 4);
+        track.scrollLeft = from + (to - from) * e;
+        if (k < 1) raf = requestAnimationFrame(move); else { raf = 0; track.style.scrollSnapType = ''; }
+      })(t0);
+    }
+    function touched() { hold = Date.now() + 5000; stop(); }
+    ['pointerdown', 'touchstart', 'wheel'].forEach(function (n) { track.addEventListener(n, touched, { passive: true }); });
+    track.addEventListener('touchend', function () { hold = Date.now() + 5000; }, { passive: true });
+    if (motion) {
+      new IntersectionObserver(function (es) {
+        clearInterval(auto);
+        if (es[es.length - 1].isIntersecting) auto = setInterval(function () {
+          if (document.hidden || down || Date.now() < hold || track.scrollWidth - track.clientWidth < 4) return;
+          if (car.matches(':focus-within') || (window.matchMedia('(hover: hover)').matches && car.matches(':hover'))) return;
+          glide(1);
+        }, AUTO);
+      }, { threshold: 0.35 }).observe(track);
     }
   });
 
@@ -223,7 +229,7 @@
     var n = slides.length;
     var segs = $$('[data-segs] i', st);
     var count = $('[data-count]', st);
-    var cur = 0, timer = null, AUTO = 6000;
+    var cur = 0, timer = null, AUTO = 3200;
     st.style.setProperty('--auto', AUTO / 1000 + 's');
     function render(dir) {
       slides.forEach(function (s, i) {
@@ -243,7 +249,7 @@
       if (count) count.textContent = pad(cur + 1) + ' / ' + pad(n);
     }
     function go(d) { cur = (cur + d + n) % n; render(d); restart(); }
-    function restart() { clearTimeout(timer); if (!reduce) timer = setTimeout(function () { go(1); }, AUTO); }
+    function restart() { clearTimeout(timer); timer = setTimeout(function () { go(1); }, AUTO); }
     $('[data-next]', st).addEventListener('click', function () { go(1); });
     $('[data-prev]', st).addEventListener('click', function () { go(-1); });
     var stage = $('.stack__stage', st), x0 = null;
@@ -283,7 +289,7 @@
       if (bar) bar.style.transform = 'translateX(' + (cur * 24) + 'px)';
       restart();
     }
-    function restart() { clearTimeout(timer); if (!reduce) timer = setTimeout(function () { show(cur + 1, 1); }, 8000); }
+    function restart() { clearTimeout(timer); timer = setTimeout(function () { show(cur + 1, 1); }, 8000); }
     $('[data-next]', q).addEventListener('click', function () { show(cur + 1, 1); });
     $('[data-prev]', q).addEventListener('click', function () { show(cur - 1, -1); });
     var x0 = null, stage = $('.quotes__stage', q);
@@ -381,7 +387,7 @@
       var btn = hash && $('[data-filter="' + hash + '"]', tabs);
       if (!btn) return;
       applyTab(btn);
-      if (scroll) tabs.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      if (scroll) tabs.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
     fromHash(false);
     // footer links (VIDEOS, CITY GUIDE…) on this same page only change the hash
@@ -420,7 +426,7 @@
   (function () {
     var root = $('[data-hero-slider]'); if (!root) return;
     var slides = $$('.hero__slide', root), dots = $$('.hero__dots i');
-    var n = slides.length, cur = 0, timer = null, T = 6000;
+    var n = slides.length, cur = 0, timer = null, T = 4500;
     if (n < 2) return;
     function load(sl) {
       $$('[data-srcset]', sl).forEach(function (e) { e.srcset = e.getAttribute('data-srcset'); e.removeAttribute('data-srcset'); });
@@ -431,6 +437,7 @@
       if (dots[cur]) { void dots[cur].offsetWidth; dots[cur].classList.add('is-on'); }
     }
     function go(i) {
+      root.classList.add('is-moving');
       var old = slides[cur];
       old.classList.remove('is-active'); old.classList.add('is-leaving');
       setTimeout(function () { old.classList.remove('is-leaving'); }, 1700);
