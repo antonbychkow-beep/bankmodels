@@ -236,9 +236,9 @@ foreach (['wpseo_title', 'wpseo_opengraph_title'] as $pe_f) {
     }, 99);
 }
 
-/* No nofollow on any page, even if it is chosen in the Yoast settings of the page. Noindex still works. */
+/* The home page never has nofollow. On all other pages the choice made in Yoast is kept. */
 add_filter('wpseo_robots_array', function ($robots) {
-    if (is_array($robots) && ($robots['follow'] ?? '') === 'nofollow') { $robots['follow'] = 'follow'; }
+    if (is_front_page() && is_array($robots) && ($robots['follow'] ?? '') === 'nofollow') { $robots['follow'] = 'follow'; }
     return $robots;
 }, 99);
 
