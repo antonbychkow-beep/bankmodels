@@ -236,12 +236,6 @@ foreach (['wpseo_title', 'wpseo_opengraph_title'] as $pe_f) {
     }, 99);
 }
 
-/* The home page never has nofollow. On all other pages the choice made in Yoast is kept. */
-add_filter('wpseo_robots_array', function ($robots) {
-    if (is_front_page() && is_array($robots) && ($robots['follow'] ?? '') === 'nofollow') { $robots['follow'] = 'follow'; }
-    return $robots;
-}, 99);
-
 /* ---------- Yoast: articles are signed by the agency, never by the WordPress account (its name is the login) ---------- */
 add_filter('wpseo_schema_needs_author', '__return_false');
 add_filter('wpseo_schema_article', function ($data) {
