@@ -8,9 +8,9 @@
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var pad = function (n) { return (n < 10 ? '0' : '') + n; };
 
-  /* ---------- Motion layer (round 29): off in the page editor and with "reduce motion" ---------- */
+  /* ---------- Motion layer (rounds 29-30): off in the page editor; with "reduce motion" the CSS plays a calm version ---------- */
   var editing = document.body.classList.contains('compose-mode') || document.body.classList.contains('vc_editor');
-  var motion = 'IntersectionObserver' in window && !reduce && !editing;
+  var motion = 'IntersectionObserver' in window && !editing;
   if (motion) {
     doc.classList.add('motion');
     // headings come up word by word; the text itself stays the same for search engines

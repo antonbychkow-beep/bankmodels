@@ -45,8 +45,8 @@ def echo_t(key):
     return "<?php echo pe_t($a['%s']); ?>" % key
 
 def acc_loop():
-    return ("<?php foreach ($items as $i => $it) : $open = ($i === 0); ?>\n"
-            "          <div class=\"acc__item<?php echo $open ? ' is-open' : ''; ?>\"><button class=\"acc__head\" type=\"button\" aria-expanded=\"<?php echo $open ? 'true' : 'false'; ?>\"><span class=\"acc__num\"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class=\"acc__title\"><?php echo pe_t($it['title']); ?></span><span class=\"acc__line\"></span><span class=\"acc__dot\"></span></button><div class=\"acc__body\"><div><p><?php echo pe_t($it['text']); ?></p></div></div></div>\n"
+    return ("<?php foreach ($items as $i => $it) : ?>\n"
+            "          <div class=\"acc__item\"><button class=\"acc__head\" type=\"button\" aria-expanded=\"false\"><span class=\"acc__num\"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class=\"acc__title\"><?php echo pe_t($it['title']); ?></span><span class=\"acc__line\"></span><span class=\"acc__dot\"></span></button><div class=\"acc__body\"><div><p><?php echo pe_t($it['text']); ?></p></div></div></div>\n"
             "<?php endforeach; ?>")
 
 ACC_RE = r'<div class="acc__item[^"]*">\s*<button class="acc__head"[^>]*><span class="acc__num">\d+</span><span class="acc__title">(.*?)</span>.*?<div class="acc__body"><div><p>(.*?)</p></div></div>\s*</div>'
@@ -174,8 +174,8 @@ s = sec_re(s, r'<p class="eyebrow" data-reveal>.*?</p>', '<p class="eyebrow" dat
 s = sec_re(s, r'(<h2 class="h-display[^"]*" data-reveal>).*?</h2>', lambda m: m.group(1) + echo_t('title') + '</h2>')
 s = sec_re(s, r'<p class="body-text" data-reveal>.*?</p>', '<p class="body-text" data-reveal>' + echo_t('text') + '</p>')
 s = sec_re(s, r'(data-reveal><span>)MORE[^<]*(</span>)', lambda m: m.group(1) + echo_t('button') + m.group(2))
-s = sec_re(s, r'<\?php foreach \(pe_faq_items\(\) as \$i => \$f\) : \$open = \(\$i === 0\); \?>.*?<\?php endforeach; \?>',
-           "<?php foreach ($items as $i => $it) : $open = ($i === 0); ?>\n          <div class=\"acc__item<?php echo $open ? ' is-open' : ''; ?>\"><button class=\"acc__head\" type=\"button\" aria-expanded=\"<?php echo $open ? 'true' : 'false'; ?>\"><span class=\"acc__num\"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class=\"acc__title\"><?php echo pe_t($it['title']); ?></span><span class=\"acc__line\"></span><span class=\"acc__dot\"></span></button><div class=\"acc__body\"><div><p><?php echo pe_t($it['text']); ?></p></div></div></div>\n<?php endforeach; ?>")
+s = sec_re(s, r'<\?php foreach \(pe_faq_items\(\) as \$i => \$f\) : \?>.*?<\?php endforeach; \?>',
+           "<?php foreach ($items as $i => $it) : ?>\n          <div class=\"acc__item\"><button class=\"acc__head\" type=\"button\" aria-expanded=\"false\"><span class=\"acc__num\"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class=\"acc__title\"><?php echo pe_t($it['title']); ?></span><span class=\"acc__line\"></span><span class=\"acc__dot\"></span></button><div class=\"acc__body\"><div><p><?php echo pe_t($it['text']); ?></p></div></div></div>\n<?php endforeach; ?>")
 s = image_fix(s, 'faq', 'image')
 faq_items = json.load(open(pathlib.Path(__file__).parent / 'faq-defaults.json'))
 a['items'] = ''

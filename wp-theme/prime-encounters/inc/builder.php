@@ -287,7 +287,7 @@ function pe_vc_image($name, $heading) {
 function pe_vc_group($tag, $heading, $titleLabel, $textLabel) {
     return [
         'type' => 'param_group', 'heading' => $heading, 'param_name' => 'items',
-        'description' => 'Add, remove and reorder the items. The first one is open by default.',
+        'description' => 'Add, remove and reorder the items. All items are closed until clicked.',
         'value' => rawurlencode(wp_json_encode(pe_sc_items_default($tag))),
         'params' => [
             ['type' => 'textfield', 'heading' => $titleLabel, 'param_name' => 'title', 'admin_label' => true],

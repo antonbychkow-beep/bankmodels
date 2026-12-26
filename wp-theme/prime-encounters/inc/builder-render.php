@@ -48,8 +48,8 @@ function pe_sc_pe_intro($atts = [], $content = '') {
         </header>
         <p class="lead" data-reveal><?php echo pe_t($a['lead']); ?></p>
         <div class="acc acc--plain" data-accordion data-reveal>
-          <?php foreach ($items as $i => $it) : $open = ($i === 0); ?>
-          <div class="acc__item<?php echo $open ? ' is-open' : ''; ?>"><button class="acc__head" type="button" aria-expanded="<?php echo $open ? 'true' : 'false'; ?>"><span class="acc__num"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class="acc__title"><?php echo pe_t($it['title']); ?></span><span class="acc__line"></span><span class="acc__dot"></span></button><div class="acc__body"><div><p><?php echo pe_t($it['text']); ?></p></div></div></div>
+          <?php foreach ($items as $i => $it) : ?>
+          <div class="acc__item"><button class="acc__head" type="button" aria-expanded="false"><span class="acc__num"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class="acc__title"><?php echo pe_t($it['title']); ?></span><span class="acc__line"></span><span class="acc__dot"></span></button><div class="acc__body"><div><p><?php echo pe_t($it['text']); ?></p></div></div></div>
 <?php endforeach; ?>
         </div>
         <a class="btn btn--outline btn--block" href="#contact" data-reveal><span><?php echo pe_t($a['button']); ?></span><svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></a>
@@ -87,8 +87,8 @@ function pe_sc_pe_travel($atts = [], $content = '') {
         </header>
         <p class="lead" data-reveal><?php echo pe_t($a['lead']); ?></p>
         <div class="acc acc--gold" data-accordion data-reveal>
-          <?php foreach ($items as $i => $it) : $open = ($i === 0); ?>
-          <div class="acc__item<?php echo $open ? ' is-open' : ''; ?>"><button class="acc__head" type="button" aria-expanded="<?php echo $open ? 'true' : 'false'; ?>"><span class="acc__num"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class="acc__title"><?php echo pe_t($it['title']); ?></span><span class="acc__line"></span><span class="acc__dot"></span></button><div class="acc__body"><div><p><?php echo pe_t($it['text']); ?></p></div></div></div>
+          <?php foreach ($items as $i => $it) : ?>
+          <div class="acc__item"><button class="acc__head" type="button" aria-expanded="false"><span class="acc__num"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class="acc__title"><?php echo pe_t($it['title']); ?></span><span class="acc__line"></span><span class="acc__dot"></span></button><div class="acc__body"><div><p><?php echo pe_t($it['text']); ?></p></div></div></div>
 <?php endforeach; ?>
         </div>
         <a class="btn btn--outline btn--block" href="#contact" data-reveal><span><?php echo pe_t($a['button']); ?></span><svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></a>
@@ -183,8 +183,8 @@ function pe_sc_pe_faq($atts = [], $content = '') {
       </div>
       <div class="split__text">
         <div class="acc acc--gold acc--faq" data-accordion data-reveal>
-<?php foreach ($items as $i => $it) : $open = ($i === 0); ?>
-          <div class="acc__item<?php echo $open ? ' is-open' : ''; ?>"><button class="acc__head" type="button" aria-expanded="<?php echo $open ? 'true' : 'false'; ?>"><span class="acc__num"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class="acc__title"><?php echo pe_t($it['title']); ?></span><span class="acc__line"></span><span class="acc__dot"></span></button><div class="acc__body"><div><p><?php echo pe_t($it['text']); ?></p></div></div></div>
+<?php foreach ($items as $i => $it) : ?>
+          <div class="acc__item"><button class="acc__head" type="button" aria-expanded="false"><span class="acc__num"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class="acc__title"><?php echo pe_t($it['title']); ?></span><span class="acc__line"></span><span class="acc__dot"></span></button><div class="acc__body"><div><p><?php echo pe_t($it['text']); ?></p></div></div></div>
 <?php endforeach; ?>
         </div>
         <a class="btn btn--outline btn--block" href="<?php echo esc_url(home_url('/#contact')); ?>" data-reveal><span><?php echo pe_t($a['button']); ?></span><?php echo pe_arrow(); ?></a>

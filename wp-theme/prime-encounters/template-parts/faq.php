@@ -13,8 +13,8 @@
       </div>
       <div class="split__text">
         <div class="acc acc--gold acc--faq" data-accordion data-reveal>
-<?php foreach (pe_faq_items() as $i => $f) : $open = ($i === 0); ?>
-          <div class="acc__item<?php echo $open ? ' is-open' : ''; ?>"><button class="acc__head" type="button" aria-expanded="<?php echo $open ? 'true' : 'false'; ?>"><span class="acc__num"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class="acc__title"><?php echo esc_html($f[0]); ?></span><span class="acc__line"></span><span class="acc__dot"></span></button><div class="acc__body"><div><p><?php echo esc_html($f[1]); ?></p></div></div></div>
+<?php foreach (pe_faq_items() as $i => $f) : ?>
+          <div class="acc__item"><button class="acc__head" type="button" aria-expanded="false"><span class="acc__num"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class="acc__title"><?php echo esc_html($f[0]); ?></span><span class="acc__line"></span><span class="acc__dot"></span></button><div class="acc__body"><div><p><?php echo esc_html($f[1]); ?></p></div></div></div>
 <?php endforeach; ?>
         </div>
         <a class="btn btn--outline btn--block" href="<?php echo esc_url(home_url('/#contact')); ?>" data-reveal><span>MORE ABOUT FAQ</span><?php echo pe_arrow(); ?></a>
