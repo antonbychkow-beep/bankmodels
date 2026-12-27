@@ -1,7 +1,4 @@
 /* WPBakery editing screens of the Prime Encounters blocks */
-.pe-now { display: flex; flex-wrap: wrap; gap: 12px; }
-.pe-now__item { display: flex; flex-direction: column; gap: 6px; width: 120px; font-size: 12px; line-height: 16px; }
-.pe-now__item img { width: 120px; height: 120px; object-fit: cover; border: 1px solid #dcdcde; }
 .pe-tb { display: flex; gap: 6px; margin: 0 0 6px; }
 .pe-tb button { padding: 4px 12px; border: 1px solid #c3c4c7; background: #f6f7f7; color: #1d2327; font-size: 12px; line-height: 18px; cursor: pointer; }
 .pe-tb button:hover { background: #fff; border-color: #887344; }

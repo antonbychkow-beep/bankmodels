@@ -1194,3 +1194,8 @@ main, .site-footer, footer { max-width: 100%; overflow-x: clip; }
   .portfolios .collage--main1 { grid-template-columns: 2fr 1fr; height: 520px; }
   .portfolios .collage--main1 figure { height: 100%; aspect-ratio: auto; min-height: 0; }
 }
+
+/* Round 36: photos chosen in the editor – the visible part of a wide photo on phones and in the slider */
+.hero__media .hero__slide.hero__slide--own img { object-position: 50% 50% !important; }
+@media (max-width: 767px) and (orientation: portrait) { .hero__media .hero__slide.hero__slide--own img { object-position: var(--fx, 45%) 50% !important; } }
+.stack__slide img { object-position: var(--fx, 50%) 50%; }
