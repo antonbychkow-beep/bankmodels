@@ -54,7 +54,7 @@ add_shortcode('pe_page_head', function ($atts) {
     return '<div class="container pe-full"><nav class="crumbs" aria-label="Breadcrumb"><a href="' . esc_url(home_url('/')) . '">Home Page</a>'
         . '<span class="crumbs__sep" aria-hidden="true"></span><span>' . str_replace('<br>', ' ', $title) . '</span></nav>'
         . '<header class="list-hero"><h1 class="h-display h-display--xl intro-anim" style="--i:1">' . $title . '</h1>'
-        . (trim($a['text']) !== '' ? '<p class="body-text intro-anim" style="--i:3">' . pe_t($a['text']) . '</p>' : '') . '</header></div>';
+        . (trim($a['text']) !== '' ? '<p class="body-text intro-anim" style="--i:3">' . pe_text($a['text'], true) . '</p>' : '') . '</header></div>';
 });
 
 add_shortcode('pe_articles_grid', function ($atts) {

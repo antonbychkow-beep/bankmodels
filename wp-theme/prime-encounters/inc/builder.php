@@ -19,6 +19,17 @@ function pe_t($s) {
     return preg_replace('/\s*\|\|\s*/', '<br>', esc_html($s));
 }
 
+/** Running text of a block: links, bold, italic and lists are kept, an empty line starts a new paragraph.
+    $inline = the text sits inside a <p> of the design, so paragraphs become line breaks. */
+function pe_text($s, $inline = false) {
+    $s = str_replace(['``', '`{`', '`}`'], ['"', '[', ']'], (string) $s);
+    $s = preg_replace(['#\s*</p>\s*<p[^>]*>\s*#i', '#<br\s*/?>\n?#i', '#</?p[^>]*>#i', '/\s*\|\|\s*/'], ["\n\n", "\n", '', "\n"], str_replace("\r", '', $s)); // breaks added by the editor
+    $a = ['href' => true, 'target' => true, 'rel' => true, 'title' => true];
+    $s = trim(wp_kses($s, ['a' => $a, 'strong' => [], 'b' => [], 'em' => [], 'i' => []] + ($inline ? [] : ['ul' => [], 'ol' => [], 'li' => []])));
+    if ($inline) { return preg_replace(['/\n\s*\n/', '/\n/'], ['<br><br>', '<br>'], $s); }
+    return trim(wpautop($s));
+}
+
 /** Rich text (editor field): paragraphs, bold, links. */
 function pe_rich($html) {
     $html = preg_replace(['#^\s*(</p>|<br\s*/?>)\s*#', '#\s*<p>\s*$#'], '', (string) $html); // halves of paragraphs left by the editor
@@ -256,18 +267,52 @@ function pe_sc_extra($tag) {
         'pe_contact' => ['image_m' => ''],
         'pe_faq' => ['image_m' => '', 'btn' => '', 'btn_link' => ''],
         'pe_travel' => ['photos' => '', 'side' => '', 'btn' => '', 'btn_link' => ''],
-        'pe_portfolios' => ['c1' => '', 'c2' => '', 'c3' => '', 'c1_m' => '', 'c2_m' => '', 'c3_m' => '', 'btn' => '', 'btn_link' => ''],
+        'pe_portfolios' => ['c1' => '', 'c2' => '', 'c3' => '', 'c1_m' => '', 'c2_m' => '', 'c3_m' => '', 'c1_show' => '', 'c2_show' => '', 'c3_show' => '', 'btn' => '', 'btn_link' => ''],
     ];
     return $x[$tag] ?? [];
+}
+/** Collage of the Portfolios block: which photos are shown and the class for a collage with fewer photos. */
+function pe_photo_on($a, $key) { return ($a[$key . '_show'] ?? '') !== 'no'; }
+function pe_collage_class($a) {
+    $main = pe_photo_on($a, 'c1'); $private = (int) pe_photo_on($a, 'c2') + (int) pe_photo_on($a, 'c3');
+    if (!$main && !$private) { return null; }
+    return $main && $private === 2 ? '' : ' collage--fewer collage--' . ($main ? 'main' : 'nomain') . $private;
+}
+function pe_vc_photo_show($key, $heading) {
+    return ['type' => 'dropdown', 'heading' => $heading, 'param_name' => $key . '_show', 'group' => 'Photos', 'value' => ['Show' => '', 'Hide' => 'no']];
+}
+/** Row with small pictures of the photos a block uses while its photo fields are empty. $photos: [[file, label], ...] */
+function pe_vc_now($photos, $group = '') {
+    $p = ['type' => 'pe_photos_now', 'heading' => 'Photos of this block when the fields are empty', 'param_name' => 'pe_now', 'pe_photos' => $photos];
+    return $group ? $p + ['group' => $group] : $p;
+}
+function pe_photos_now_field($settings) {
+    $o = '<div class="pe-now">';
+    foreach ((array) ($settings['pe_photos'] ?? []) as $p) {
+        $o .= '<span class="pe-now__item"><img src="' . esc_url(PE_URI . '/assets/img/' . $p[0]) . '" alt=""><span>' . esc_html($p[1]) . '</span></span>';
+    }
+    return $o . '</div><input type="hidden" class="wpb_vc_param_value" name="' . esc_attr($settings['param_name'] ?? 'pe_now') . '" value="">';
+}
+add_action('vc_before_init', function () {
+    if (function_exists('vc_add_shortcode_param')) { vc_add_shortcode_param('pe_photos_now', 'pe_photos_now_field'); }
+});
+/* Buttons "Link" and "Bold" above the text fields of the blocks, small pictures of the photos */
+foreach (['vc_backend_editor_enqueue_js_css', 'vc_frontend_editor_enqueue_js_css'] as $pe_h) {
+    add_action($pe_h, function () {
+        wp_enqueue_script('pe-editor', PE_URI . '/js/editor.js', [], filemtime(PE_DIR . '/js/editor.js'), true);
+        wp_enqueue_style('pe-editor', PE_URI . '/css/editor.css', [], filemtime(PE_DIR . '/css/editor.css'));
+    });
 }
 function pe_vc_photo($name, $heading, $desc = '') {
     return ['type' => 'attach_image', 'heading' => $heading, 'param_name' => $name, 'group' => 'Photos',
         'description' => $desc ?: 'Leave empty to keep the current photo.'];
 }
 
+const PE_TEXT_HELP = 'Links: select the words and press Link, or type <a href="/articles/">words</a>. An empty line starts a new paragraph.';
 function pe_vc_text($name, $heading, $desc = '', $type = 'textfield') {
     $std = pe_sc_defaults($GLOBALS['pe_vc_tag'])[$name] ?? '';
     $p = ['type' => $type, 'heading' => $heading, 'param_name' => $name, 'std' => $std, 'value' => $std, 'admin_label' => true];
+    if ($type === 'textarea') { $desc = trim($desc . ' ' . PE_TEXT_HELP); $p['admin_label'] = false; }
     if ($desc) { $p['description'] = $desc; }
     return $p;
 }
@@ -306,7 +351,7 @@ function pe_vc_group($tag, $heading, $titleLabel, $textLabel) {
         'value' => rawurlencode(wp_json_encode(pe_sc_items_default($tag))),
         'params' => [
             ['type' => 'textfield', 'heading' => $titleLabel, 'param_name' => 'title', 'admin_label' => true],
-            ['type' => 'textarea', 'heading' => $textLabel, 'param_name' => 'text'],
+            ['type' => 'textarea', 'heading' => $textLabel, 'param_name' => 'text', 'description' => PE_TEXT_HELP],
         ],
     ];
 }
@@ -324,40 +369,42 @@ add_action('vc_before_init', function () {
             pe_vc_text('tagline', 'Tagline', 'Small line under the heading.'), pe_vc_photos('slides', 'Slider photos', 'Slide', 'Add, remove and reorder the slides. Each slide has a wide photo for computers and an optional tall photo for phones. If the list is empty the current photos are used.')]];
 
     $GLOBALS['pe_vc_tag'] = 'pe_intro';
-    $defs[] = ['name' => 'Introduction', 'base' => 'pe_intro', 'icon' => 'icon-wpb-layer-shape-text',
+    $defs[] = ['name' => 'Photo and text', 'base' => 'pe_intro', 'icon' => 'icon-wpb-layer-shape-text',
         'description' => 'Photo, lead text and the 4-item accordion.',
         'params' => [pe_vc_text('eyebrow', 'Small heading'), pe_vc_text('title', 'Heading'), pe_vc_text('play', 'Film button label'),
             ['type' => 'textfield', 'heading' => 'Film: video link', 'param_name' => 'video', 'admin_label' => true, 'description' => 'Kinescope, Vimeo or YouTube link, or the address of an MP4 file from Media. Opens when the play button is pressed.'],
             pe_vc_text('lead', 'Lead sentence', '', 'textarea'), pe_vc_group('pe_intro', 'Accordion', 'Item title', 'Item text'),
-            ...pe_vc_button(), pe_vc_image('image', 'Photo for computers and tablets'), pe_vc_phone(), pe_vc_side()]];
+            ...pe_vc_button(), pe_vc_now([['intro-600.webp', 'Current photo']]), pe_vc_image('image', 'Photo for computers and tablets'), pe_vc_phone(), pe_vc_side()]];
 
     $GLOBALS['pe_vc_tag'] = 'pe_travel';
-    $defs[] = ['name' => 'Elite Travel', 'base' => 'pe_travel', 'icon' => 'icon-wpb-layer-shape-text',
+    $defs[] = ['name' => 'Photo slider and text', 'base' => 'pe_travel', 'icon' => 'icon-wpb-layer-shape-text',
         'description' => 'Photo stack, lead text and accordion.',
         'params' => [pe_vc_text('eyebrow', 'Small heading'), pe_vc_text('title', 'Heading', $br), pe_vc_text('lead', 'Lead sentence', '', 'textarea'),
             pe_vc_group('pe_travel', 'Accordion', 'Item title', 'Item text'), ...pe_vc_button(), pe_vc_side(),
+            pe_vc_now([['travel1-600.webp', '1'], ['travel2-600.webp', '2'], ['travel3-600.webp', '3'], ['port1-600.webp', '4']], 'Photos'),
             pe_vc_photos('photos', 'Photo stack', 'Photo', 'Add, remove and reorder the photos. Each one can have a separate photo for phones. If the list is empty the current photos are used.')]];
 
     $GLOBALS['pe_vc_tag'] = 'pe_portfolios';
-    $defs[] = ['name' => 'Portfolios', 'base' => 'pe_portfolios', 'icon' => 'icon-wpb-images-carousel',
+    $defs[] = ['name' => 'Text and photo collage', 'base' => 'pe_portfolios', 'icon' => 'icon-wpb-images-carousel',
         'description' => 'Text block with the collage of private portfolios.', 'has_content' => true,
         'params' => [pe_vc_text('eyebrow', 'Small heading'), pe_vc_text('title', 'Heading'),
             ['type' => 'textarea_html', 'heading' => 'Text', 'param_name' => 'content', 'value' => pe_sc_content_default('pe_portfolios')],
-            pe_vc_text('private', 'Label on the private photos'), pe_vc_text('note', 'Note under the collage'), ...pe_vc_button(),
-            pe_vc_photo('c1', 'Large photo'), pe_vc_phone('c1_m', 'Large photo: for phones (optional)', ['group' => 'Photos']), pe_vc_photo('c2', 'Private photo (left)'), pe_vc_phone('c2_m', 'Private photo (left): for phones (optional)', ['group' => 'Photos']), pe_vc_photo('c3', 'Private photo (right)'), pe_vc_phone('c3_m', 'Private photo (right): for phones (optional)', ['group' => 'Photos'])]];
+            pe_vc_text('private', 'Label on the private photos'), pe_vc_text('note', 'Note under the collage', '', 'textarea'), ...pe_vc_button(),
+            pe_vc_now([['port1-600.webp', 'Large photo'], ['port2-600.webp', 'Private photo (left on phones, top on computers)'], ['port3-600.webp', 'Private photo (right on phones, bottom on computers)']], 'Photos'),
+            pe_vc_photo_show('c1', 'Large photo: show or hide'), pe_vc_photo('c1', 'Large photo'), pe_vc_phone('c1_m', 'Large photo: for phones (optional)', ['group' => 'Photos']), pe_vc_photo_show('c2', 'Private photo (left): show or hide'), pe_vc_photo('c2', 'Private photo (left)'), pe_vc_phone('c2_m', 'Private photo (left): for phones (optional)', ['group' => 'Photos']), pe_vc_photo_show('c3', 'Private photo (right): show or hide'), pe_vc_photo('c3', 'Private photo (right)'), pe_vc_phone('c3_m', 'Private photo (right): for phones (optional)', ['group' => 'Photos'])]];
 
     $GLOBALS['pe_vc_tag'] = 'pe_contact';
     $defs[] = ['name' => 'Contact form', 'base' => 'pe_contact', 'icon' => 'icon-wpb-contact-form-7',
         'description' => 'Get in Touch form (enquiries go to the address in Settings → Prime Encounters).',
         'params' => [pe_vc_text('title', 'Heading'), pe_vc_text('label_name', 'Name field'), pe_vc_text('label_email', 'Email field'),
             pe_vc_text('label_phone', 'Phone field'), pe_vc_text('label_message', 'Message field'), pe_vc_text('button', 'Button label'),
-            pe_vc_image('image', 'Photo for computers and tablets'), pe_vc_phone()]];
+            pe_vc_now([['contact-600.webp', 'Current photo']]), pe_vc_image('image', 'Photo for computers and tablets'), pe_vc_phone()]];
 
     $GLOBALS['pe_vc_tag'] = 'pe_faq';
     $defs[] = ['name' => 'FAQ', 'base' => 'pe_faq', 'icon' => 'icon-wpb-toggle-small-expand',
         'description' => 'Questions and answers (also used for Google FAQ results and on article pages).',
         'params' => [pe_vc_text('eyebrow', 'Small heading'), pe_vc_text('title', 'Heading', $br), pe_vc_text('text', 'Intro text', '', 'textarea'),
-            pe_vc_group('pe_faq', 'Questions', 'Question', 'Answer'), ...pe_vc_button(), pe_vc_image('image', 'Photo for computers and tablets'), pe_vc_phone()]];
+            pe_vc_group('pe_faq', 'Questions', 'Question', 'Answer'), ...pe_vc_button(), pe_vc_now([['faq-600.webp', 'Current photo']]), pe_vc_image('image', 'Photo for computers and tablets'), pe_vc_phone()]];
 
     $GLOBALS['pe_vc_tag'] = 'pe_articles';
     $defs[] = ['name' => 'Articles slider', 'base' => 'pe_articles', 'icon' => 'icon-wpb-application-icon-large',

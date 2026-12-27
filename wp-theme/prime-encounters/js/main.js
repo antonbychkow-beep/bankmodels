@@ -7,6 +7,27 @@
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var pad = function (n) { return (n < 10 ? '0' : '') + n; };
 
+  /* ---------- A long word in a block heading must not leave the screen ---------- */
+  var fitCtx = document.createElement('canvas').getContext('2d');
+  function fitHeadings() {
+    $$('.h-display').forEach(function (h) {
+      h.style.fontSize = '';
+      var room = h.clientWidth;
+      if (!room || !fitCtx) return;
+      var c = getComputedStyle(h), size = parseFloat(c.fontSize), sp = parseFloat(c.letterSpacing) || 0, widest = 0;
+      fitCtx.font = c.fontStyle + ' ' + c.fontWeight + ' ' + size + 'px ' + c.fontFamily;
+      h.innerText.split(/\s+/).forEach(function (w) {
+        if (c.textTransform === 'uppercase') w = w.toUpperCase();
+        widest = Math.max(widest, fitCtx.measureText(w).width + sp * w.length);
+      });
+      if (widest > room) h.style.fontSize = Math.floor(size * room / widest * 0.98) + 'px';
+    });
+  }
+  fitHeadings();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHeadings);
+  var fitWidth = window.innerWidth;
+  window.addEventListener('resize', function () { if (window.innerWidth !== fitWidth) { fitWidth = window.innerWidth; fitHeadings(); } });
+
   /* ---------- Motion layer (rounds 29-31): off only in the page editor. Phones in battery saving mode report
      "reduce motion", so that setting is ignored on purpose (client request) ---------- */
   var editing = document.body.classList.contains('compose-mode') || document.body.classList.contains('vc_editor');
@@ -14,7 +35,7 @@
   if (motion) {
     doc.classList.add('motion');
     // headings come up word by word; the text itself stays the same for search engines
-    $$('h2.h-display[data-reveal]').forEach(function (h) {
+    $$('.h-display[data-reveal]').forEach(function (h) {
       var i = 0;
       (function walk(node) {
         Array.prototype.slice.call(node.childNodes).forEach(function (c) {

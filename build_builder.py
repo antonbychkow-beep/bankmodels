@@ -46,7 +46,7 @@ def echo_t(key):
 
 def acc_loop():
     return ("<?php foreach ($items as $i => $it) : ?>\n"
-            "          <div class=\"acc__item\"><button class=\"acc__head\" type=\"button\" aria-expanded=\"false\"><span class=\"acc__num\"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class=\"acc__title\"><?php echo pe_t($it['title']); ?></span><span class=\"acc__line\"></span><span class=\"acc__dot\"></span></button><div class=\"acc__body\"><div><p><?php echo pe_t($it['text']); ?></p></div></div></div>\n"
+            "          <div class=\"acc__item\"><button class=\"acc__head\" type=\"button\" aria-expanded=\"false\"><span class=\"acc__num\"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class=\"acc__title\"><?php echo pe_t($it['title']); ?></span><span class=\"acc__line\"></span><span class=\"acc__dot\"></span></button><div class=\"acc__body\"><div><?php echo pe_text($it['text']); ?></div></div></div>\n"
             "<?php endforeach; ?>")
 
 ACC_RE = r'<div class="acc__item[^"]*">\s*<button class="acc__head"[^>]*><span class="acc__num">\d+</span><span class="acc__title">(.*?)</span>.*?<div class="acc__body"><div><p>(.*?)</p></div></div>\s*</div>'
@@ -175,7 +175,7 @@ s = sec_re(s, r'(<h2 class="h-display[^"]*" data-reveal>).*?</h2>', lambda m: m.
 s = sec_re(s, r'<p class="body-text" data-reveal>.*?</p>', '<p class="body-text" data-reveal>' + echo_t('text') + '</p>')
 s = sec_re(s, r'(data-reveal><span>)MORE[^<]*(</span>)', lambda m: m.group(1) + echo_t('button') + m.group(2))
 s = sec_re(s, r'<\?php foreach \(pe_faq_items\(\) as \$i => \$f\) : \?>.*?<\?php endforeach; \?>',
-           "<?php foreach ($items as $i => $it) : ?>\n          <div class=\"acc__item\"><button class=\"acc__head\" type=\"button\" aria-expanded=\"false\"><span class=\"acc__num\"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class=\"acc__title\"><?php echo pe_t($it['title']); ?></span><span class=\"acc__line\"></span><span class=\"acc__dot\"></span></button><div class=\"acc__body\"><div><p><?php echo pe_t($it['text']); ?></p></div></div></div>\n<?php endforeach; ?>")
+           "<?php foreach ($items as $i => $it) : ?>\n          <div class=\"acc__item\"><button class=\"acc__head\" type=\"button\" aria-expanded=\"false\"><span class=\"acc__num\"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class=\"acc__title\"><?php echo pe_t($it['title']); ?></span><span class=\"acc__line\"></span><span class=\"acc__dot\"></span></button><div class=\"acc__body\"><div><?php echo pe_text($it['text']); ?></div></div></div>\n<?php endforeach; ?>")
 s = image_fix(s, 'faq', 'image')
 faq_items = json.load(open(pathlib.Path(__file__).parent / 'faq-defaults.json'))
 a['items'] = ''
@@ -256,6 +256,22 @@ for tag in ('pe_intro', 'pe_travel', 'pe_portfolios', 'pe_faq'):
                       lambda m: "<?php if (pe_btn_on($a)) : ?><a class=\"%s\" href=\"<?php echo pe_btn_link($a); ?>\" data-reveal>%s</a><?php endif; ?>" % (m[1], m[2]), src[i:j], flags=re.S)
     assert n == 1, (tag, n)
     src = src[:i] + part + src[j:]
+# running text accepts links and paragraphs
+for key in ('lead', 'text', 'note'):
+    src, n = re.subn(r'(<p class="(?:lead|body-text|note)" data-reveal>)<\?php echo pe_t\(\$a\[\'%s\'\]\); \?>' % key, lambda m: m[1] + "<?php echo pe_text($a['%s'], true); ?>" % key, src)
+    assert n == {'lead': 2, 'text': 2, 'note': 1}[key], (key, n)
+# one h2 per block: the phone copy of the Introduction heading is not a second h2 in the code
+i = src.index('sec-head--mobile'); j = src.index('</header>', i)
+src = src[:i] + src[i:j].replace('<h2 class="h-display" data-reveal>', '<div class="h-display" role="heading" aria-level="2" data-reveal>').replace('</h2>', '</div>') + src[j:]
+# collage: any photo can be hidden
+i = src.index('function pe_sc_pe_portfolios'); j = src.index("add_shortcode('pe_portfolios'", i)
+part = src[i:j].replace('<div class="collage">', '<?php if (pe_collage_class($a) !== null) : ?><div class="collage<?php echo pe_collage_class($a); ?>">')
+figs = re.findall(r'<figure class="collage__.*?</figure>', part, re.S); assert len(figs) == 3
+for k, f in zip(('c1', 'c2', 'c3'), figs):
+    part = part.replace(f, "<?php if (pe_photo_on($a, '%s')) : ?>%s<?php endif; ?>" % (k, f))
+e = part.index('</div>', part.rindex('</figure>')) + 6
+part = part[:e] + '<?php endif; ?>' + part[e:]
+src = src[:i] + part + src[j:]
 assert "pe_hero_html" in src and "pe_hero_count" in src and "pe_stack_html" in src and "pe_stack_count" in src
 R.write_text(src)
 print("builder:", ", ".join(defaults), "| items:", {k: len(v) for k, v in items_defaults.items()})

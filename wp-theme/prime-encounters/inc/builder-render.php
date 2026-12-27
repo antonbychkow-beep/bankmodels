@@ -30,7 +30,7 @@ function pe_sc_pe_intro($atts = [], $content = '') {
       <div class="split__media">
         <header class="sec-head sec-head--mobile">
           <p class="eyebrow" data-reveal><?php echo pe_t($a['eyebrow']); ?></p>
-          <h2 class="h-display" data-reveal><?php echo pe_t($a['title']); ?></h2>
+          <div class="h-display" role="heading" aria-level="2" data-reveal><?php echo pe_t($a['title']); ?></div>
         </header>
         <div class="framed framed--intro" data-reveal>
           <span class="framed__deco"></span>
@@ -46,10 +46,10 @@ function pe_sc_pe_intro($atts = [], $content = '') {
           <p class="eyebrow" data-reveal><?php echo pe_t($a['eyebrow']); ?></p>
           <h2 class="h-display" data-reveal><?php echo pe_t($a['title']); ?></h2>
         </header>
-        <p class="lead" data-reveal><?php echo pe_t($a['lead']); ?></p>
+        <p class="lead" data-reveal><?php echo pe_text($a['lead'], true); ?></p>
         <div class="acc acc--plain" data-accordion data-reveal>
           <?php foreach ($items as $i => $it) : ?>
-          <div class="acc__item"><button class="acc__head" type="button" aria-expanded="false"><span class="acc__num"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class="acc__title"><?php echo pe_t($it['title']); ?></span><span class="acc__line"></span><span class="acc__dot"></span></button><div class="acc__body"><div><p><?php echo pe_t($it['text']); ?></p></div></div></div>
+          <div class="acc__item"><button class="acc__head" type="button" aria-expanded="false"><span class="acc__num"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class="acc__title"><?php echo pe_t($it['title']); ?></span><span class="acc__line"></span><span class="acc__dot"></span></button><div class="acc__body"><div><?php echo pe_text($it['text']); ?></div></div></div>
 <?php endforeach; ?>
         </div>
         <?php if (pe_btn_on($a)) : ?><a class="btn btn--outline btn--block" href="<?php echo pe_btn_link($a); ?>" data-reveal><span><?php echo pe_t($a['button']); ?></span><svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></a><?php endif; ?>
@@ -85,10 +85,10 @@ function pe_sc_pe_travel($atts = [], $content = '') {
           <p class="eyebrow" data-reveal><?php echo pe_t($a['eyebrow']); ?></p>
           <h2 class="h-display h-display--md" data-reveal><?php echo pe_t($a['title']); ?></h2>
         </header>
-        <p class="lead" data-reveal><?php echo pe_t($a['lead']); ?></p>
+        <p class="lead" data-reveal><?php echo pe_text($a['lead'], true); ?></p>
         <div class="acc acc--gold" data-accordion data-reveal>
           <?php foreach ($items as $i => $it) : ?>
-          <div class="acc__item"><button class="acc__head" type="button" aria-expanded="false"><span class="acc__num"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class="acc__title"><?php echo pe_t($it['title']); ?></span><span class="acc__line"></span><span class="acc__dot"></span></button><div class="acc__body"><div><p><?php echo pe_t($it['text']); ?></p></div></div></div>
+          <div class="acc__item"><button class="acc__head" type="button" aria-expanded="false"><span class="acc__num"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class="acc__title"><?php echo pe_t($it['title']); ?></span><span class="acc__line"></span><span class="acc__dot"></span></button><div class="acc__body"><div><?php echo pe_text($it['text']); ?></div></div></div>
 <?php endforeach; ?>
         </div>
         <?php if (pe_btn_on($a)) : ?><a class="btn btn--outline btn--block" href="<?php echo pe_btn_link($a); ?>" data-reveal><span><?php echo pe_t($a['button']); ?></span><svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></a><?php endif; ?>
@@ -116,20 +116,20 @@ function pe_sc_pe_portfolios($atts = [], $content = '') {
         </div>
       </div>
       <div class="split__media">
-        <div class="collage">
-          <figure class="collage__main" data-reveal><picture><?php echo pe_phone_source($a['c1_m']); ?><img src="<?php echo esc_url(pe_img_src($a['c1'], 'port1.webp')); ?>" alt="Portfolio" loading="lazy" width="900" height="900" <?php echo pe_img_srcset($a['c1'], 'port1', '(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px'); ?> decoding="async"></picture></figure>
-          <figure class="collage__private" data-reveal style="--d:.1s">
+        <?php if (pe_collage_class($a) !== null) : ?><div class="collage<?php echo pe_collage_class($a); ?>">
+          <?php if (pe_photo_on($a, 'c1')) : ?><figure class="collage__main" data-reveal><picture><?php echo pe_phone_source($a['c1_m']); ?><img src="<?php echo esc_url(pe_img_src($a['c1'], 'port1.webp')); ?>" alt="Portfolio" loading="lazy" width="900" height="900" <?php echo pe_img_srcset($a['c1'], 'port1', '(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px'); ?> decoding="async"></picture></figure><?php endif; ?>
+          <?php if (pe_photo_on($a, 'c2')) : ?><figure class="collage__private" data-reveal style="--d:.1s">
             <picture><?php echo pe_phone_source($a['c2_m']); ?><img src="<?php echo esc_url(pe_img_src($a['c2'], 'port2.webp')); ?>" alt="" loading="lazy" width="900" height="900" <?php echo pe_img_srcset($a['c2'], 'port2', '(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px'); ?> decoding="async"></picture>
             <span class="veil"></span>
             <span class="lock"><span class="lock__circle"><svg class="i-lock" viewBox="0 0 15 18" aria-hidden="true"><path class="lock-body" d="M.41 7.34h14.18v10.24H.41z" fill="none" stroke="currentColor" stroke-width="1.2"/><path class="lock-shackle" d="M3.41 7.34V4.85a4.09 4.09 0 0 1 8.18 0v2.49" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7.5 11.08v2.77" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="lock__label"><?php echo pe_t($a['private']); ?></span></span>
-          </figure>
-          <figure class="collage__private" data-reveal style="--d:.2s">
+          </figure><?php endif; ?>
+          <?php if (pe_photo_on($a, 'c3')) : ?><figure class="collage__private" data-reveal style="--d:.2s">
             <picture><?php echo pe_phone_source($a['c3_m']); ?><img src="<?php echo esc_url(pe_img_src($a['c3'], 'port3.webp')); ?>" alt="" loading="lazy" width="900" height="1316" <?php echo pe_img_srcset($a['c3'], 'port3', '(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px'); ?> decoding="async"></picture>
             <span class="veil"></span>
             <span class="lock"><span class="lock__circle"><svg class="i-lock" viewBox="0 0 15 18" aria-hidden="true"><path class="lock-body" d="M.41 7.34h14.18v10.24H.41z" fill="none" stroke="currentColor" stroke-width="1.2"/><path class="lock-shackle" d="M3.41 7.34V4.85a4.09 4.09 0 0 1 8.18 0v2.49" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7.5 11.08v2.77" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="lock__label"><?php echo pe_t($a['private']); ?></span></span>
-          </figure>
-        </div>
-        <p class="note" data-reveal><?php echo pe_t($a['note']); ?></p>
+          </figure><?php endif; ?>
+        </div><?php endif; ?>
+        <p class="note" data-reveal><?php echo pe_text($a['note'], true); ?></p>
         <?php if (pe_btn_on($a)) : ?><a class="btn btn--gold btn--block btn--shine" href="<?php echo pe_btn_link($a); ?>" data-reveal><svg class="i-lock" viewBox="0 0 15 18" aria-hidden="true"><path class="lock-body" d="M.41 7.34h14.18v10.24H.41z" fill="none" stroke="currentColor" stroke-width="1.2"/><path class="lock-shackle" d="M3.41 7.34V4.85a4.09 4.09 0 0 1 8.18 0v2.49" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7.5 11.08v2.77" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span><?php echo pe_t($a['button']); ?></span></a><?php endif; ?>
       </div>
     </div>
@@ -175,7 +175,7 @@ function pe_sc_pe_faq($atts = [], $content = '') {
           <p class="eyebrow" data-reveal><?php echo pe_t($a['eyebrow']); ?></p>
           <h2 class="h-display h-display--sm" data-reveal><?php echo pe_t($a['title']); ?></h2>
         </header>
-        <p class="body-text" data-reveal><?php echo pe_t($a['text']); ?></p>
+        <p class="body-text" data-reveal><?php echo pe_text($a['text'], true); ?></p>
         <div class="framed framed--faq" data-reveal>
           <span class="framed__deco"></span>
           <div class="framed__img" data-parallax><picture><?php echo pe_phone_source($a['image_m']); ?><img src="<?php echo esc_url(pe_img_src($a['image'], 'faq.webp')); ?>" alt="Questions and answers" loading="lazy" width="880" height="1100" <?php echo pe_img_srcset($a['image'], 'faq', '(max-width: 767px) 92vw, (max-width: 1099px) 46vw, 420px'); ?> decoding="async"></picture></div>
@@ -184,7 +184,7 @@ function pe_sc_pe_faq($atts = [], $content = '') {
       <div class="split__text">
         <div class="acc acc--gold acc--faq" data-accordion data-reveal>
 <?php foreach ($items as $i => $it) : ?>
-          <div class="acc__item"><button class="acc__head" type="button" aria-expanded="false"><span class="acc__num"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class="acc__title"><?php echo pe_t($it['title']); ?></span><span class="acc__line"></span><span class="acc__dot"></span></button><div class="acc__body"><div><p><?php echo pe_t($it['text']); ?></p></div></div></div>
+          <div class="acc__item"><button class="acc__head" type="button" aria-expanded="false"><span class="acc__num"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span><span class="acc__title"><?php echo pe_t($it['title']); ?></span><span class="acc__line"></span><span class="acc__dot"></span></button><div class="acc__body"><div><?php echo pe_text($it['text']); ?></div></div></div>
 <?php endforeach; ?>
         </div>
         <?php if (pe_btn_on($a)) : ?><a class="btn btn--outline btn--block" href="<?php echo pe_btn_link($a); ?>" data-reveal><span><?php echo pe_t($a['button']); ?></span><?php echo pe_arrow(); ?></a><?php endif; ?>
@@ -208,7 +208,7 @@ function pe_sc_pe_articles($atts = [], $content = '') {
           <h2 class="h-display" data-reveal><?php echo pe_t($a['title']); ?></h2>
         </div>
         <div>
-          <p class="body-text" data-reveal><?php echo pe_t($a['text']); ?></p>
+          <p class="body-text" data-reveal><?php echo pe_text($a['text'], true); ?></p>
           <a class="link link--all" href="<?php echo esc_url(pe_articles_url()); ?>" data-reveal><span><?php echo pe_t($a['link']); ?></span><svg class="i-arrow" viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H31M26.6 9.2L31 5L26.6 0.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></a>
         </div>
       </header>

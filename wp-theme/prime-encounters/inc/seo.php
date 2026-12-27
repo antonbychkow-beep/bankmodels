@@ -192,7 +192,7 @@ function pe_breadcrumb($items) {
 function pe_faq_node() {
     $q = [];
     foreach (pe_faq_items() as $f) {
-        $q[] = ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]];
+        $q[] = ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => preg_match('/[<\n]|\|\|/', $f[1]) ? pe_text($f[1]) : $f[1]]];
     }
     return ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => $q];
 }
