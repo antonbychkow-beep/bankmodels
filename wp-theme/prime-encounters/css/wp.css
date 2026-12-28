@@ -38,7 +38,7 @@
 .prose .wpb_single_image .vc_single_image-wrapper { background: var(--paper); box-shadow: 0 10px 22px rgba(33, 31, 27, .16); }
 .prose .wpb_single_image img { display: block; width: 100%; max-width: 100%; height: auto; transition: transform 1.6s var(--ease); }
 @media (hover: hover) { .prose .wpb_single_image:hover img { transform: scale(1.04); } }
-.pe-video.wpb_single_image .vc_figure::before { content: ""; position: absolute; z-index: 1; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; border: 1px solid #fff; pointer-events: none; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+.pe-video.wpb_single_image .vc_figure[data-video]::before { content: ""; position: absolute; z-index: 1; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; border: 1px solid #fff; pointer-events: none; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   background: rgba(255, 255, 255, .15) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10.26 12.54'%3E%3Cpath d='M.57.57l9.12 5.7-9.12 5.7z' fill='none' stroke='%23fff' stroke-width='.7' stroke-linejoin='round'/%3E%3C/svg%3E") 55% 50% / 16px 20px no-repeat; }
 /* text pages with columns are wider than plain text */
 .legal--wide { max-width: none; }
@@ -117,3 +117,8 @@ body:not(.logged-in) .wpb_single_image:has(.vc_img-placeholder) { display: none;
   .contact .form-panel { margin-top: 0; }
   .grid { grid-template-columns: repeat(4, 1fr); gap: 48px 24px; }
 }
+
+/* ---------- Round 37: a long word or address without spaces must not widen an article on phones ---------- */
+.post-layout > *, .post-main, .prose { min-width: 0; }
+.post-title, .post-intro, .crumbs, .prose, .post-aside, .post-quote { overflow-wrap: anywhere; }
+@media (max-width: 1099px) { .post-layout { grid-template-columns: minmax(0, 1fr); } }

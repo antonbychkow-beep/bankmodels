@@ -146,3 +146,9 @@ add_filter('vc_shortcode_output', function ($out, $obj, $atts, $tag = '') {
 
 /* An empty page starts with "Add element / Add template" at once, without the "Select layout" question */
 add_filter('vc_post_custom_layout_name', function ($name) { return $name === '' ? 'default' : $name; }, 20);
+
+/* Photos of an article are never wider than its column: the browser takes a lighter copy of a large photo */
+add_filter('wp_calculate_image_sizes', function ($sizes, $size) {
+    $w = is_array($size) ? (int) $size[0] : 0;
+    return is_singular('post') && $w > 850 ? '(max-width: 767px) 92vw, 850px' : $sizes;
+}, 10, 2);
